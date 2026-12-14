@@ -1,0 +1,2481 @@
+В этом уроке мы начнем знакомиться с Kubernetes. Вы спросите, зачем на еще какие-то сервисы? Уже и так много.
+На самом деле в любом приложении есть несколько стандартных задач, которых как раз и решаются с помощью Kubernetes.
+Если совсем упростить, то Kubernetes - это сервис для управление кластером.
+
+Кластер в контексте Kubernetes — это совокупность вычислительных ресурсов (обычно несколько серверов или виртуальных машин), объединённых в единую логическую инфраструктуру для запуска контейнеризированных приложений.
+
+В типичном Kubernetes-кластере различают два основных типа узлов:
+
+Узел управления (Control Plane), иногда называют Master. На нём работают основные компоненты Kubernetes, которые отвечают за:
+Принятие решений о размещении (Scheduling) новых Pod’ов;
+Отслеживание состояния кластера;
+Управление и координацию всех остальных узлов (Worker).
+Узлы-работники (Worker Nodes). На них запускаются контейнеры (Pod’ы). Каждый такой узел содержит необходимые агенты (например, kubelet), обеспечивающие связь с узлом управления и управление жизненным циклом контейнеров.
+
+Основная идея кластера в Kubernetes — объединить несколько физических или виртуальных машин в единый пул ресурсов. Это позволяет равномерно распределять нагрузку, управлять масштабированием и добиваться высокой отказоустойчивости приложений за счёт дублирования Pod’ов (контейнеров) на разных узлах.
+
+Что может Kubernetes:
+
+Оркестрация контейнеров
+
+Автоматизация развёртывания, управления и масштабирования контейнеризированных приложений.
+Управление зависимостями между сервисами.
+Самовосстановление (Self-Healing)
+
+Автоматическая перезагрузка или пересоздание контейнеров при сбоях.
+Устранение “битых” экземпляров (Pod’ов) и их замена без вмешательства оператора.
+Контроль готовности приложений (health checks), чтобы трафик направлялся только к здоровым Pod’ам.
+Масштабирование (Scaling)
+
+Горизонтальное масштабирование (Horizontal Pod Autoscaler, HPA): Автоматическое увеличение или уменьшение количества Pod’ов на основе метрик (CPU, память и т.д.).
+Cluster Autoscaler: Добавление или удаление узлов в кластере в зависимости от общей нагрузки на кластер (при интеграции с облачными провайдерами).
+Балансировка нагрузки и маршрутизация
+
+Равномерное распределение входящего трафика между Pod’ами.
+Обеспечение отказоустойчивости на уровне сервиса.
+Настройка разнообразных стратегий маршрутизации (например, с использованием Ingress).
+Хранение данных (Storage Orchestration)
+
+Подключение различных типов хранилищ (локальное, сетевое, облачное) через абстракции Kubernetes (Persistent Volume, Persistent Volume Claim).
+Динамическое выделение хранилища (Dynamic Provisioning).
+Обеспечение конфигурации и секретов
+
+Управление конфигурационными данными (ConfigMap) и секретами (Secret) отдельно от контейнеров.
+Безопасное хранение конфиденциальной информации (пароли, ключи API и т.д.) с гибким управлением доступом.
+Роллинг-обновления и откаты (Rolling Updates and Rollbacks)
+
+Постепенное обновление приложений без простоя (zero downtime), с возможностью вернуть старую версию (rollback), если новая версия не работает корректно.
+Управление ресурсами
+
+Ограничение и резервирование ресурсов (CPU, память) для каждого Pod’а.
+Механизмы QoS (Quality of Service) для эффективного использования ресурсов.
+Мониторинг и логирование
+
+Интеграция со сторонними системами мониторинга (Prometheus, Grafana и др.) для сбора метрик.
+Централизованный сбор логов с Pod’ов и системных компонентов.
+Безопасность и контроль доступа
+
+Механизмы аутентификации и авторизации (RBAC — Role-Based Access Control).
+Policies (Network Policies, Pod Security Policies, etc.) для настройки сетевой и операционной безопасности.
+Использование сертификатов и шифрования трафика между компонентами кластера.
+Расширяемость (Extensibility)
+
+Интеграция с собственными или сторонними решениями посредством Custom Resource Definitions (CRD).
+Написание оператов (Operators) для автоматизации управления специфическими сервисами или базами данных.
+Мульти-облачность и гибридные среды
+
+Возможность развертывания кластера как в публичных облаках (AWS, Google Cloud, Azure и др.), так и on-premise.
+Единая платформа управления контейнерами в гибридных или мульти-облачных средах.
+
+Изобразим схематично архитектуру Kubernetes.
+
+
+
+Master API - это сервис, который выполняет большинство задача в Kubernetes. Через него мы управляем кластером.
+Node - это физическая машина или узел на которой разворачиваются микросервисы.
+
+Ниже приведена схема с деталями.
+
+
+
+
+Описание основных компонентов на схеме:
+
+Control Plane
+
+API Server: Принимает запросы (команды) от пользователей и других компонентов кластера, является основным коммуникационным центром.
+etcd: Хранилище (key-value) для состояния кластера, хранит конфигурацию, информацию о ресурсах.
+Scheduler: Отвечает за решение, на каком узле запускать новые Pod’ы, исходя из доступных ресурсов и заданных правил.
+Controller Manager: Набор контроллеров, которые следят за соответствием “желаемого” и “текущего” состояния в кластере (реплики Pod’ов, конечные точки сервисов и т.п.).
+Worker Nodes
+
+Kubelet: Агент, работающий на каждом узле. Связывается с API Server, управляет жизненным циклом Pod’ов и контейнеров.
+Container Runtime: Сам механизм запуска контейнеров (Docker, containerd, CRI-O и др.).
+Pods: Основная единица развёртывания в Kubernetes, в которой обычно живёт один или несколько контейнеров.
+
+Каждый Node может содержать несколько Pods.
+
+Установка Kubernetes.
+
+Начнем мы с локального варианта установки. В разделе Docker мы установили Docker Desktop for Windows. А это значит, что мы уже имеет развернутый Kubernetes кластер.
+
+Давайте его включим. Запустите Docker Desktop.
+
+Зайдите в раздел настройки.
+
+
+
+Включите использование Kubernetes
+
+
+
+
+После запуска в строке состояние будет отображен статус кластера Kubernetes.
+
+
+
+Откройте консоль и проверьте работу кластера через API
+
+1
+kubectl cluster-info
+2
+​
+3
+Kubernetes control plane is running at https://kubernetes.docker.internal:6443
+4
+CoreDNS is running at https://kubernetes.docker.internal:6443/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
+5
+​
+6
+To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
+
+
+Задание
+
+1. Запустите Kubernetes на локальной машине.
+
+2. На проверку отправьте вывод команды kubectl cluster-info
+
+
+Kubernates в Debian [#505376]
+4 мин.
+Новая
+Красов Василий[#404224]
+9 дней 5 часов 33 сек.
+0
+0
+Теперь давайте развернём Kubernetes на виртуальной машине Debian.
+Подключитесь через PuTTY к серверу Debian.
+
+Поднять полноценный кластер Kubernetes — задача непростая и требует углублённых знаний по безопасности в Linux. Для наших целей мы будем использовать упрощённую версию minikube.
+
+Она позволит нам полноценно попробовать все возможности Kubernetes в нашем окружении.
+
+Вначале нам нужно установить сервис для управления нодами — kubectl.
+
+Ознакомьтесь с официальной документацией:
+https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/
+
+Все команды выполняем в режиме администратора.
+
+1
+su -
+2
+​
+Сначала обновим зависимости и поставим дополнительные утилиты:
+
+1
+sudo apt-get update
+2
+# apt-transport-https может оказаться фиктивным пакетом; если так, можно пропустить его установку
+3
+sudo apt-get install -y apt-transport-https ca-certificates curl gnupg
+4
+​
+Теперь скачаем публичные ключи:
+
+1
+# Если папки /etc/apt/keyrings не существует, её нужно создать:
+2
+# sudo mkdir -p -m 755 /etc/apt/keyrings
+3
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.32/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+4
+sudo chmod 644 /etc/apt/keyrings/kubernetes-apt-keyring.gpg # разрешаем программам APT читать этот ключ
+5
+​
+Добавим обновлённые репозитории для работы с Kubernetes:
+
+1
+# Эта команда перезапишет файл /etc/apt/sources.list.d/kubernetes.list, если он уже существует
+2
+echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.32/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
+3
+sudo chmod 644 /etc/apt/sources.list.d/kubernetes.list   # это позволит, например, команде command-not-found работать корректно
+4
+​
+Теперь установим kubectl:
+
+1
+sudo apt-get update
+2
+sudo apt-get install -y kubectl
+3
+​
+Напомню ещё раз:
+kubectl — это основной командный интерфейс (CLI) для взаимодействия с Kubernetes-кластером. С его помощью вы можете:
+
+Управлять ресурсами в кластере: создавать, обновлять и удалять деплойменты, поды, сервисы и другие объекты.
+Следить за состоянием: просматривать список подов, их статус, логи, метрики и т. д.
+Диагностировать проблемы: получать события (events), ошибки, а также быстро переключаться между контекстами разных кластеров.
+Автоматизировать рутинные задачи: запускать команды и интегрировать скрипты для упрощения непрерывной доставки (CI/CD).
+Теперь мы развернём minikube.
+Minikube — это инструмент, который позволяет запустить локальный одноузловой (single-node) кластер Kubernetes на персональном компьютере (включая Windows, macOS и Linux). Он обычно используется разработчиками для тестирования и экспериментов с Kubernetes, когда нет необходимости в полноценном кластерном окружении.
+
+Основные особенности и преимущества Minikube:
+
+Запуск локального кластера: устанавливает и настраивает одноузловой кластер Kubernetes внутри виртуальной машины (или с использованием других драйверов, например Docker).
+Простота использования: даёт возможность быстро развернуть приложения в Kubernetes-среде без сложных настроек.
+Поддержка разных драйверов виртуализации: можно использовать VirtualBox, Hyper-V, Docker и другие системы виртуализации.
+Идеально для обучения и разработки: позволяет изучать основы Kubernetes, оттачивать навыки управления ресурсами и экспериментировать с конфигурациями без риска «сломать» рабочий кластер.
+На сайте https://minikube.sigs.k8s.io/docs/start/?arch=%2Flinux%2Fx86-64%2Fstable%2Fdebian+package можно найти инструкцию по развертыванию Minikube на любой ОС.
+
+Давайте приступим.
+
+Вначале проверим, что у нас установлен и работает Docker. Также убедимся, что пользователь находится в группе docker. Проверку делаем в режиме обычного пользователя (не root):
+
+1
+whoami
+2
+getent group docker
+3
+​
+Пример вывода:
+
+1
+vboxuser
+2
+docker:x:994:root,vboxuser
+3
+​
+Если первая строка будет root, нужно выйти из режима суперпользователя командой exit, а затем повторить проверку.
+
+Сначала установим дополнительные программы, необходимые для minikube.
+
+Переходим в режим администратора:
+
+1
+su -
+2
+​
+1
+sudo apt update
+2
+sudo apt install libvirt-daemon-system libvirt-clients qemu-kvm
+3
+​
+kvm2 — это драйвер для управления виртуальными машинами (VM) с использованием технологии KVM (Kernel-based Virtual Machine). Он часто используется в инструментах, таких как Minikube, для создания и управления виртуальными машинами, на которых разворачиваются Kubernetes-кластеры.
+
+Создадим новую группу и добавим туда пользователя vboxuser (у вас имя может отличаться).
+
+Вместо $USER необходимо подставить реальное имя пользователя (например, vboxuser):
+
+1
+sudo usermod -aG libvirt $USER
+2
+sudo usermod -aG kvm $USER
+3
+​
+Далее необходим ещё один драйвер — qemu2. Он использует QEMU (Quick Emulator) для создания и управления виртуальными машинами. QEMU может работать как самостоятельно, так и в связке с KVM для повышения производительности.
+
+1
+sudo apt update
+2
+sudo apt install qemu-kvm qemu-utils
+3
+​
+Теперь нужно установить Podman (Pod Manager) — это современный инструмент для управления контейнерами, являющийся альтернативой Docker. Он не требует отдельного демона и может работать по модели без суперпользователя (rootless).
+
+1
+sudo apt update
+2
+sudo apt install podman
+3
+​
+Осталось поставить VirtualBox.
+
+Сначала пропишем репозитории для работы с VirtualBox:
+
+1
+sudo apt update
+2
+sudo apt install -y curl gnupg
+3
+curl -fsSL https://www.virtualbox.org/download/oracle_vbox_2016.asc | sudo gpg --dearmor -o /usr/share/keyrings/oracle-virtualbox.gpg
+4
+echo "deb [signed-by=/usr/share/keyrings/oracle-virtualbox.gpg] https://download.virtualbox.org/virtualbox/debian $(lsb_release -cs) contrib" | sudo tee /etc/apt/sources.list.d/virtualbox.list
+5
+​
+Устанавливаем пакет:
+
+1
+sudo apt update
+2
+sudo apt install -y virtualbox-7.0
+3
+​
+Проверяем работу:
+
+1
+VBoxManage --version
+2
+​
+Теперь осталось установить Minikube:
+
+1
+curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube_latest_amd64.deb
+2
+sudo dpkg -i minikube_latest_amd64.deb
+3
+​
+А теперь — запуск! Проверьте, что вы находитесь под пользователем vboxuser, а не супер пользователем.
+
+1
+minikube start
+2
+​
+Если всё прошло штатно, проверьте работу с помощью команды:
+
+1
+minikube profile list
+2
+​
+Пример вывода:
+
+1
+|----------|-----------|---------|-----------|------|---------|--------|-------|----------------|--------------------|
+2
+| Profile  | VM Driver | Runtime |    IP     | Port | Version | Status | Nodes | Active Profile | Active Kubecontext |
+3
+|----------|-----------|---------|-----------|------|---------|--------|-------|----------------|--------------------|
+4
+| minikube | qemu2     | docker  | 10.0.2.15 | 8443 | v1.32.0 | OK     |     1 | *              | *                  |
+5
+|----------|-----------|---------|-----------|------|---------|--------|-------|----------------|--------------------|
+6
+​
+kubectl «подхватит» профиль minikube. Проверьте это:
+
+1
+kubectl config get-contexts
+2
+​
+Пример вывода:
+
+1
+CURRENT   NAME       CLUSTER    AUTHINFO   NAMESPACE
+2
+*         minikube   minikube   minikube   default
+3
+​
+И теперь можно получить информацию о нодах:
+
+1
+kubectl get nodes
+2
+​
+Пример вывода:
+
+1
+NAME       STATUS   ROLES           AGE   VERSION
+2
+minikube   Ready    control-plane   89m   v1.32.0
+3
+​
+Поздравляю, вы настроили Kubernetes!
+
+Задание
+Произведите установку kubectl и minikube в Debian.
+На проверку пришлите вывод команды:
+1
+kubectl get nodes
+2
+​
+
+
+DockerHub [#505379]
+1 мин.
+Новая
+Красов Василий[#404224]
+8 дней 20 часов 0 сек.
+0
+0
+В этом уроке мы поговорим о хранении образов.
+
+Дело в том, что для работы с k8s мы не можем использовать локальный реестр Docker.
+
+В разделе «Верификация» мы настроим свой собственный сервер для хранения артефактов, а пока будем работать с облачным решением от Docker — https://hub.docker.com/.
+
+Сначала зарегистрируйтесь на сайте. Удобно использовать авторизацию через GitHub.
+
+Давайте создадим образ и сохраним его на этом сервисе.
+
+В этом уроке я взял самую простую версию проекта job4j_devops, которая не содержит работы с внешними ресурсами, например с базами данных:
+https://github.com/peterarsentev/job4j_devops/tree/k8s_simple_docker
+
+Настройте свой проект аналогичным образом.
+
+Далее необходимо авторизоваться в DockerHub. Откройте консоль и введите:
+
+1
+docker login
+2
+​
+Напомню, что мы выполняем работу локально, поэтому вам нужно запустить Docker Desktop.
+
+1
+docker login
+2
+​
+1
+USING WEB-BASED LOGIN
+2
+To sign in with credentials on the command line, use 'docker login -u <username>'
+3
+​
+4
+Your one-time device confirmation code is: CODE
+5
+Press ENTER to open your browser or submit your device code here: https://login.docker.com/activate
+6
+​
+7
+Waiting for authentication in the browser…
+8
+Login Succeeded
+9
+​
+Вам нужно открыть ссылку и ввести код. Код будет другим.
+
+Теперь нужно собрать проект:
+
+1
+docker build -t LOGIN_FROM_DOCKERHUB/job4j_devops:v.1 .
+2
+​
+Ключ LOGIN_FROM_DOCKERHUB нужно заменить на ваш логин от DockerHub.
+
+После сборки у вас будет локальный образ, который можно отправить в DockerHub:
+
+1
+docker push LOGIN_FROM_DOCKERHUB/job4j_devops:v.1
+2
+​
+Если всё прошло штатно, то на сайте DockerHub появится ваш первый образ, который мы будем использовать в k8s.
+
+Задание
+
+Зарегистрируйтесь на сайте https://hub.docker.com/.
+Соберите проект job4j_devops в образ и отправьте его в DockerHub.
+Пришлите ссылку на образ в DockerHub.
+
+DockerHub [#505379]
+
+
+Запускаем проект в kubernates [#505378]
+7 мин.
+Новая
+Красов Василий[#404224]
+10 дней 12 часов 12 сек.
+0
+2
+В этом уроке мы запустим наш проект в Kubernetes.
+
+Конфигурирование K8s производится через файлы в формате YAML.
+
+Сначала коснёмся темы GitOps.
+
+GitOps — это подход к управлению инфраструктурой и приложениями, в котором весь процесс конфигурирования, развертывания и обновления ресурсов автоматизируется на базе Git. Другими словами, все параметры инфраструктуры и приложений (манифесты Kubernetes, файлы конфигураций, политики доступа и т.д.) хранятся в репозитории Git, а изменение инфраструктуры инициируется путём внесения изменений в этот репозиторий.
+
+Таким образом, все файлы конфигурации мы будем хранить в отдельном репозитории, который будет иметь свой pipeline.
+
+https://github.com/peterarsentev/job4j_k8s
+
+Создайте репозиторий job4j_k8s. Добавьте в него только файл README.md.
+
+Откройте проект в IDEA. Создайте в корне файл deployment.yaml:
+
+1
+apiVersion: apps/v1
+2
+kind: Deployment
+3
+metadata:
+4
+  name: job4j-devops
+5
+  labels:
+6
+    app: calculator
+7
+spec:
+8
+  replicas: 3
+9
+  selector:
+10
+    matchLabels:
+11
+      app: calculator
+12
+  template:
+13
+    metadata:
+14
+      labels:
+15
+        app: calculator
+16
+    spec:
+17
+      containers:
+18
+        - name: calculator
+19
+          image: parsentev/job4j_devops:v.1
+20
+          ports:
+21
+            - containerPort: 8080
+22
+​
+Разберём скрипт:
+
+apiVersion: apps/v1
+Указывает, что используется API-версия apps/v1 для ресурса типа Deployment.
+
+kind: Deployment
+Определяет тип Kubernetes-объекта, который мы хотим создать, в данном случае это Deployment.
+
+metadata
+
+name: job4j-devops
+Имя (уникальный идентификатор) Deployment внутри кластера.
+labels
+Набор меток (labels), которые можно использовать для группировки и фильтрации объектов.
+В данном случае задана метка: app: calculator.
+spec
+Описывает спецификацию (параметры) самого Deployment.
+
+replicas: 3
+Количество копий (реплик) Pod, которые нужно поддерживать. Kubernetes будет стараться запускать 3 пода (при условии достаточного количества ресурсов кластера).
+selector
+matchLabels: app: calculator
+Селектор, указывающий, какие поды принадлежат этому Deployment. Поды, имеющие метку app: calculator, будут ассоциированы с этим Deployment.
+template
+Секция, описывающая шаблон, по которому будут создаваться поды (Pods).
+metadata
+labels: app: calculator
+Метки, которые будут проставляться на поды при создании. Они должны совпадать с селектором (matchLabels), чтобы Deployment «видел» свои поды.
+spec
+Секция, описывающая содержимое и конфигурацию контейнеров, запускаемых в этих подах.
+containers
+Список контейнеров, которые будут запускаться в поде.
+name: calculator
+Имя контейнера.
+image: parsentev/job4j_devops:v.1
+Образ, который будет использоваться для запуска контейнера. Это образ, созданный в DockerHub в предыдущем уроке.
+ports
+containerPort: 8080
+Открываемый порт в контейнере. Указывает, что сервис (приложение) внутри контейнера слушает порт 8080.
+Кратко о работе этого Deployment:
+
+При применении (или внесении изменений) данного манифеста Kubernetes создаёт (или обновляет) Deployment с именем job4j-devops.
+Deployment, используя шаблон пода, будет запускать три реплики (3 пода) с контейнерами на основе образа job4j-devops.
+Каждый под содержит один контейнер, который слушает порт 8080.
+Метки app: calculator позволяют «связать» Deployment с подами, а в дальнейшем эти же метки можно использовать, чтобы «привязать» поды к сервисам или другим ресурсам Kubernetes.
+Теперь применим скрипт deployment.yaml:
+
+1
+kubectl apply -f deployment.yaml
+2
+deployment.apps/job4j-devops created
+3
+​
+Проверим, что у нас развернулись 3 пода:
+
+1
+kubectl get pods
+2
+NAME                            READY   STATUS             RESTARTS   AGE
+3
+job4j-devops-5c9c747d9b-2s5v2   0/1     ImagePullBackOff   0          57s
+4
+job4j-devops-5c9c747d9b-h99k6   0/1     ImagePullBackOff   0          57s
+5
+job4j-devops-5c9c747d9b-tg7ql   0/1     ImagePullBackOff   0          57s
+6
+​
+У каждого пода можно посмотреть лог:
+
+1
+kubectl logs pods/job4j-devops-ddc698556-5m6wz
+2
+​
+(Где ключ job4j-devops-ddc698556-5m6wz берётся из команды kubectl get pods.)
+
+Поздравляю, вы запустили три экземпляра приложения job4j_devops в кластере Kubernetes.
+
+Задание
+Создайте репозиторий для хранения настроек k8s. Назовите его job4j_k8s.
+Напишите скрипт для загрузки образа job4j_devops.
+Запустите образ в k8s.
+В ответ пришлите вывод команд:
+1
+kubectl get pods
+2
+kubectl logs pods/YOUR_CONTAINER_ID
+3
+​
+
+Запускаем проект в kubernates [#505378]
+
+
+Объекты K8s | Service [#505381]
+7 мин.
+Новая
+Красов Василий[#404224]
+12 дней 4 часов 33 сек.
+0
+0
+В этом уроке поговорим про объекты K8s.
+
+Вначале обсудим термин «оркестрация». Вы, я думаю, слышали, что в моем проекте за оркестрацию контейнеров отвечает Kubernetes.
+Что такое оркестрация? Какие задачи возложены на оркестратора?
+
+Оркестрация в Kubernetes — это процесс автоматизации развертывания, управления и масштабирования контейнеризованных приложений. Она решает задачи управления жизненным циклом контейнеров, такие как:
+
+Автоматическое масштабирование — увеличение или уменьшение количества контейнеров в зависимости от нагрузки.
+Управление состоянием — поддержка заданного состояния приложений (например, количество реплик контейнеров).
+Распределение нагрузки — управление трафиком между контейнерами.
+Обновления и откаты — возможность безопасно обновлять приложения и возвращаться к предыдущим версиям при ошибках.
+Резервирование и отказоустойчивость — автоматическое восстановление контейнеров при сбоях.
+Главным элементом исполнения в K8s является Pod. В предыдущем уроке мы запустили 3 Pod, которые содержат репликации контейнера Docker. Мы можем посмотреть лог процесса, но не имеем доступа к этим контейнерам.
+
+Давайте перечислим основные элементы K8s:
+
+Pod — минимальная единица развертывания, содержащая один или несколько контейнеров, которые работают вместе на одном узле.
+Service — абстракция, обеспечивающая доступ к наборам подов и балансировку нагрузки между ними.
+ReplicaSet — контроллер, обеспечивающий нужное количество реплик подов, поддерживая их заданное количество и состояние.
+Deployment — управляет развертыванием приложений, автоматизируя обновления и откаты.
+StatefulSet — управляет состоянием приложений, где каждый экземпляр приложения имеет уникальное имя и состояние.
+DaemonSet — гарантирует запуск копии пода на каждом узле кластера.
+Namespace — логическое разделение ресурсов кластера для изоляции и управления.
+ConfigMap — хранит конфигурационные данные, которые можно использовать в приложениях.
+Secret — хранит чувствительные данные (например, пароли, ключи), обеспечивая безопасность.
+PersistentVolume (PV) — абстракция для хранения данных, доступных для контейнеров.
+PersistentVolumeClaim (PVC) — запрос на использование ресурса хранения данных.
+Ingress — управляет внешним доступом к сервисам в кластере, предоставляя маршрутизацию на основе HTTP/S.
+Из приведенного списка нам нужен объект, который отвечает за доступ к Pod. В данном случае это Service.
+
+
+
+
+
+Pod имеет только внутренний IP-адрес, который меняется всякий раз, когда вы обновляете Pod. Использовать этот адрес нельзя для работы с Pod. За работу с внешним адресом и взаимодействие с Pod используется объект Service.
+
+Давайте создадим конфигурационный файл service.yaml:
+
+1
+apiVersion: v1
+2
+kind: Service
+3
+metadata:
+4
+  name: calculator-service
+5
+spec:
+6
+  type: NodePort
+7
+  selector:
+8
+    app: calculator
+9
+  ports:
+10
+    - port: 8080
+11
+​
+Теперь давайте разберем каждую настройку в этом файле:
+
+apiVersion: v1 — версия API, которую мы используем для описания объекта. В данном случае используется версия v1, что является стандартом для базовых объектов Kubernetes, таких как Pod, Service и другие.
+
+kind: Service — тип объекта, который мы создаем. В данном случае это объект типа Service, который отвечает за обеспечение сетевого доступа к набору Pod-ов.
+
+metadata:
+
+name: calculator-service — имя сервиса, которое используется для его идентификации в Kubernetes. В нашем примере сервис будет называться calculator-service.
+spec: — спецификация, описывающая, как должен работать объект Service.
+
+type: NodePort — тип сервиса, который определяет, как он будет доступен извне кластера. В случае NodePort, Kubernetes открывает порт на всех узлах кластера, через который можно получить доступ к сервису извне. Этот порт будет использоваться для связи с Pod-ами через сервис.
+
+selector: — определяет, какие Pod-ы будут обслуживаться данным сервисом. В данном примере мы указываем, что сервис будет направлять трафик на Pod-ы, у которых в метках (labels) есть ключ app со значением calculator. Это позволяет связывать сервис с конкретной группой Pod-ов.
+
+ports:
+
+port: 8080 — порт, на котором сервис будет доступен внутри кластера Kubernetes. Все входящие запросы на этот порт будут перенаправляться на соответствующие Pod-ы, которые обслуживаются данным сервисом. Мы указываем порт 8080, так как сервис калькулятора будет слушать этот порт внутри контейнера.
+В случае использования NodePort сервис будет доступен на внешнем порту, который Kubernetes выберет автоматически (или вы можете указать его вручную), и этот порт будет отображать запросы на порт 8080 внутри контейнеров Pod-ов.
+
+Теперь применим эту настройку в k8s:
+
+1
+kubectl apply -f service.yaml
+2
+service/calculator-service created
+3
+​
+Проверим корректность создания объекта Service:
+
+1
+kubectl get service calculator-service
+2
+NAME                 TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
+3
+calculator-service   NodePort   10.100.231.56   <none>        8080:32409/TCP   22s
+4
+​
+Здесь мы видим, что K8s предоставляет внешний адрес хоста и связанный порт 32409.
+
+Давайте получим детальную информацию о Pods:
+
+1
+kubectl describe service calculator-service
+2
+Name:                     calculator-service
+3
+Namespace:                default
+4
+Labels:                   <none>
+5
+Annotations:              <none>
+6
+Selector:                 app=calculator
+7
+Type:                     NodePort
+8
+IP Family Policy:         SingleStack
+9
+IP Families:              IPv4
+10
+IP:                       10.100.231.56
+11
+IPs:                      10.100.231.56
+12
+Port:                     <unset>  8080/TCP
+13
+TargetPort:               8080/TCP
+14
+NodePort:                 <unset>  32409/TCP
+15
+Endpoints:                10.1.0.37:8080,10.1.0.39:8080,10.1.0.40:8080
+16
+Session Affinity:         None
+17
+External Traffic Policy:  Cluster
+18
+Events:                   <none>
+19
+​
+Здесь нас интересуют внутренние связанные адреса.
+
+Теперь настало время проверить.
+Важно: это команды для Bash. Используйте Git Bash или Postman для проверки запросов. Windows CMD работать не будет.
+
+1
+curl --location 'http://localhost:32409/calc/summarise' \
+2
+--header 'Content-Type: application/json' \
+3
+--data '{
+4
+    "first": 1,
+5
+    "second": 1
+6
+}'
+7
+​
+Ответ:
+
+1
+{
+2
+    "value": 2.0
+3
+}
+4
+​
+Задание:
+
+Создайте конфигурацию для объекта Service.
+Загрузите файл service.yaml в репозиторий job4j_k8s.
+На проверку отправьте ссылку на этот файл, а не на коммит.
+
+Объекты K8s | Service [#505381]
+
+
+Настройка окружения для контейнера Docker [#505382]
+4 мин.
+Новая
+Красов Василий[#404224]
+11 дней 6 часов 16 сек.
+1
+0
+В этом уроке мы поговорим о возможностях конфигурирования контейнера Docker.
+
+В предыдущих уроках мы касались этой темы. В них мы использовали переменные окружения.
+
+Spring Boot имеет строгий приоритет загрузки настроек.
+
+https://docs.spring.io/spring-boot/appendix/application-properties/index.html
+
+Приоритет загрузки настроек:
+
+Программные аргументы (например, --server.port=8081 при запуске из командной строки).
+Переменные окружения (например, SPRING_PROFILES_ACTIVE).
+Настройки в файлах application.properties или application.yml.
+Конфигурация по умолчанию в коде (например, настройки в аннотации @Value или в классах с аннотацией @ConfigurationProperties).
+Вначале доработаем наше приложение. Добавим в него учет вычисленных операций.
+
+Ветка для сравнения: https://github.com/peterarsentev/job4j_devops/tree/docker_arg
+
+Я советую самостоятельно реализовать шаги, описанные ниже, а не брать мое решение.
+
+Добавим скрипт для Liquibase.
+1
+--liquibase formatted sql
+2
+--changeset parsentev:create_result
+3
+​
+4
+CREATE TABLE results (
+5
+    id SERIAL PRIMARY KEY,
+6
+    first_arg DECIMAL,
+7
+    second_arg DECIMAL,
+8
+    result DECIMAL,
+9
+    operation TEXT,
+10
+    create_date TIMESTAMP WITHOUT TIME ZONE DEFAULT now()
+11
+);
+12
+​
+13
+--rollback DROP TABLE results;
+14
+​
+Пропишем его в db.changelog-master.xml:
+
+1
+<include file="changeset/005_ddl_create_result.sql"
+2
+             author="Petr Arsentev"
+3
+             relativeToChangelogFile="true"/>
+4
+​
+Создадим модель данных и репозиторий.
+1
+package ru.job4j.devops.models;
+2
+​
+3
+import jakarta.persistence.*;
+4
+import lombok.AllArgsConstructor;
+5
+import lombok.Data;
+6
+import lombok.EqualsAndHashCode;
+7
+import lombok.NoArgsConstructor;
+8
+​
+9
+import java.time.LocalDate;
+10
+​
+11
+@Data
+12
+@NoArgsConstructor
+13
+@AllArgsConstructor
+14
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+15
+@Entity(name = "results")
+16
+public class Result {
+17
+    @Id
+18
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+19
+    @EqualsAndHashCode.Include
+20
+    private Long id;
+21
+​
+22
+    @Column(name = "first_arg")
+23
+    private Double firstArg;
+24
+​
+25
+    @Column(name = "second_arg")
+26
+    private Double secondArg;
+27
+​
+28
+    @Column(name = "result")
+29
+    private Double result;
+30
+​
+31
+    @Column(name = "create_date")
+32
+    private LocalDate createDate;
+33
+​
+34
+    private String operation;
+35
+}
+36
+​
+Репозиторий:
+
+1
+package ru.job4j.devops.repositories;
+2
+​
+3
+import org.springframework.data.repository.CrudRepository;
+4
+import ru.job4j.devops.models.Result;
+5
+import java.util.List;
+6
+​
+7
+public interface ResultRepository extends CrudRepository<Result, Long> {
+8
+    List<Result> findAll();
+9
+}
+10
+​
+Создадим интерфейс сервиса и сам сервис.
+1
+package ru.job4j.devops.services;
+2
+​
+3
+import ru.job4j.devops.models.Result;
+4
+import java.util.List;
+5
+​
+6
+public interface ResultService {
+7
+    void save(Result result);
+8
+    List<Result> findAll();
+9
+}
+10
+​
+Сам сервис:
+
+1
+package ru.job4j.devops.services;
+2
+​
+3
+import lombok.AllArgsConstructor;
+4
+import org.springframework.stereotype.Service;
+5
+import ru.job4j.devops.models.Result;
+6
+import ru.job4j.devops.repositories.ResultRepository;
+7
+​
+8
+import java.util.List;
+9
+​
+10
+@Service
+11
+@AllArgsConstructor
+12
+public class ResultDbService implements ResultService {
+13
+    private final ResultRepository resultRepository;
+14
+​
+15
+    public void save(Result result) {
+16
+        resultRepository.save(result);
+17
+    }
+18
+​
+19
+    public List<Result> findAll() {
+20
+        return resultRepository.findAll();
+21
+    }
+22
+}
+23
+​
+Подключим сервис в контроллер.
+1
+package ru.job4j.devops.controllers;
+2
+​
+3
+import lombok.AllArgsConstructor;
+4
+import org.springframework.http.ResponseEntity;
+5
+import org.springframework.web.bind.annotation.*;
+6
+import ru.job4j.devops.models.Result;
+7
+import ru.job4j.devops.models.TwoArgs;
+8
+import ru.job4j.devops.services.ResultService;
+9
+​
+10
+import java.time.LocalDate;
+11
+import java.util.List;
+12
+​
+13
+@RestController
+14
+@RequestMapping("calc")
+15
+@AllArgsConstructor
+16
+public class CalcController {
+17
+    private final ResultService resultService;
+18
+​
+19
+    @PostMapping("summarise")
+20
+    public ResponseEntity<Result> summarise(@RequestBody TwoArgs twoArgs) {
+21
+        var result = new Result();
+22
+        result.setFirstArg(twoArgs.getFirst());
+23
+        result.setSecondArg(twoArgs.getSecond());
+24
+        result.setResult(twoArgs.getFirst() + twoArgs.getSecond());
+25
+        result.setOperation("+");
+26
+        result.setCreateDate(LocalDate.now());
+27
+        resultService.save(result);
+28
+        return ResponseEntity.ok(result);
+29
+    }
+30
+​
+31
+    @GetMapping("/")
+32
+    public ResponseEntity<List<Result>> logs() {
+33
+        return ResponseEntity.ok(resultService.findAll());
+34
+    }
+35
+}
+36
+​
+Поправим тесты. Создадим ResultFakeService.
+1
+package ru.job4j.devops.services;
+2
+​
+3
+import ru.job4j.devops.models.Result;
+4
+​
+5
+import java.util.ArrayList;
+6
+import java.util.HashMap;
+7
+import java.util.List;
+8
+import java.util.Map;
+9
+​
+10
+public class ResultFakeService implements ResultService {
+11
+    private final Map<Long, Result> mem = new HashMap<>();
+12
+    private long genId = 0;
+13
+​
+14
+    @Override
+15
+    public void save(Result result) {
+16
+        mem.put(genId++, result);
+17
+    }
+18
+​
+19
+    @Override
+20
+    public List<Result> findAll() {
+21
+        return new ArrayList<>(mem.values());
+22
+    }
+23
+}
+24
+​
+И тесты:
+
+1
+package ru.job4j.devops.controllers;
+2
+​
+3
+import org.junit.jupiter.api.Test;
+4
+import org.springframework.http.HttpStatusCode;
+5
+import ru.job4j.devops.models.Result;
+6
+import ru.job4j.devops.models.TwoArgs;
+7
+import ru.job4j.devops.services.ResultFakeService;
+8
+​
+9
+import static org.assertj.core.api.Assertions.assertThat;
+10
+​
+11
+class CalcControllerTest {
+12
+​
+13
+    @Test
+14
+    public void whenOnePlusOneThenTwo() {
+15
+        var input = new TwoArgs(1, 1);
+16
+        var expected = new Result();
+17
+        expected.setResult(2D);
+18
+        var output = new CalcController(
+19
+                new ResultFakeService()
+20
+        ).summarise(input);
+21
+        assertThat(output.getStatusCode()).isEqualTo(HttpStatusCode.valueOf(200));
+22
+        var result = output.getBody();
+23
+        assertThat(result).isNotNull();
+24
+        assertThat(result.getResult()).isEqualTo(expected.getResult());
+25
+    }
+26
+}
+27
+​
+Теперь пересоберем проект:
+
+1
+/gradlew.bat build
+2
+​
+И соберем новую версию образа:
+
+1
+docker build -t YOUR_LOGIN/job4j_devops:v.1.0.1 .
+2
+docker push YOUR_LOGIN/job4j_devops:v.1.0.1
+3
+​
+Давайте запустим и убедимся, что наше приложение падает из-за невозможности соединиться с базой данных:
+
+1
+docker run --name devops -p 8080:8080 parsentev/job4j_devops:v.1.0.1
+2
+Caused by: java.net.ConnectException: Connection refused
+3
+        at java.base/sun.nio.ch.Net.pollConnect(Native Method) ~[na:na]
+4
+        at java.base/sun.nio.ch.Net.pollConnectNow(Unknown Source) ~[na:na]
+5
+​
+Наше приложение берет настройки из application.properties и пытается соединиться с localhost.
+
+Чтобы указать другие настройки, можно использовать ключ -e:
+
+1
+docker run -e SPRING_DATASOURCE_URL=jdbc:postgresql://192.168.56.1:5432/job4j_devops --name devops -p 8080:8080 parsentev/job4j_devops:v.1.0.1
+2
+​
+Обратите внимание, что IP 192.168.56.1 — это адрес сервера с PostgreSQL. Также хочу заметить, что в другом уроке мы делали настройку доступа к PostgreSQL с внешнего сервера. Вам нужно проверить эти настройки.
+
+Откройте файл c:\Program Files\PostgreSQL\17\data\postgresql.conf:
+
+1
+listen_addresses = '*'
+2
+​
+А также файл c:\Program Files\PostgreSQL\17\data\pg_hba.conf:
+
+1
+host    all             all             0.0.0.0/0               scram-sha-256
+2
+​
+Таким образом, теперь мы можем изменять настройки Docker контейнера за счет использования переменных окружения. Этот же механизм мы будем использовать в Kubernetes в следующем уроке.
+
+Задание
+Внесите изменения в проект job4j_devops. Необходимо записывать выполненные операции в базу данных.
+Создайте новую версию образа job4j_devops:v.1.0.1 и загрузите ее в Docker Hub.
+На проверку пришлите ссылку на коммит и ссылку на образ.
+
+Настройка окружения для контейнера Docker [#505382]
+
+Объекты K8s | ConfigMap [#505383]
+4 мин.
+Новая
+Красов Василий[#404224]
+8 дней 14 часов 1 сек.
+0
+1
+В этом уроке мы продолжим знакомиться с объектами K8s.
+
+ConfigMap в Kubernetes используется для хранения и управления конфигурационными данными в виде пар ключ-значение, которые не содержат секретной информации.
+
+Основные преимущества и задачи ConfigMap:
+
+Отделение конфигурации от кода: Позволяет не встраивать настройки непосредственно в образ контейнера, делая приложение более гибким и переносимым между различными средами (например, разработка, тестирование, продакшн).
+Удобство управления: Конфигурационные данные можно централизованно изменять и обновлять без необходимости пересборки образов или перезапуска контейнеров.
+Различные способы использования: Данные из ConfigMap можно внедрять в приложения как переменные окружения, монтировать в виде файлов в файловую систему контейнера или использовать в качестве аргументов командной строки.
+Упрощение конфигурации приложений: Позволяет легко настраивать и изменять поведение приложения, не вмешиваясь в его основной код.
+Откройте проект job4j_k8s.
+Создайте файл configmaps.yaml:
+
+1
+apiVersion: v1
+2
+kind: ConfigMap
+3
+metadata:
+4
+  name: calculator
+5
+data:
+6
+  database_url: jdbc:postgresql://192.168.56.1:5432/job4j_devops
+7
+​
+metadata — это уникальное имя, ассоциированное с вашим файлом настроек.
+Блок data содержит определение пар: ключ-значение.
+
+На данном этапе нам нужно указать только адрес базы данных.
+
+Теперь нужно изменить настройки приложения.
+В предыдущем уроке мы создали Docker-образ, который работает с базой данных. Для конфигурации настроек мы использовали переменные среды.
+
+development.yaml:
+
+1
+apiVersion: apps/v1
+2
+kind: Deployment
+3
+metadata:
+4
+  name: job4j-devops
+5
+  labels:
+6
+    app: calculator
+7
+spec:
+8
+  replicas: 3
+9
+  selector:
+10
+    matchLabels:
+11
+      app: calculator
+12
+  template:
+13
+    metadata:
+14
+      labels:
+15
+        app: calculator
+16
+    spec:
+17
+      containers:
+18
+        - name: calculator
+19
+          image: parsentev/job4j_devops:v.1.0.1
+20
+          ports:
+21
+            - containerPort: 8080
+22
+          env:
+23
+            - name: SPRING_DATASOURCE_URL
+24
+              valueFrom:
+25
+                configMapKeyRef:
+26
+                  name: calculator
+27
+                  key: database_url
+28
+​
+Давайте опишем элементы, которые изменились:
+
+Версия образа: parsentev/job4j_devops:v.1.0.1. Эта сборка находится в регистре Docker Hub. Мы её выполняли в предыдущем уроке.
+Появился новый блок env:
+1
+env:
+2
+  - name: SPRING_DATASOURCE_URL
+3
+    valueFrom:
+4
+      configMapKeyRef:
+5
+        name: calculator
+6
+        key: database_url
+7
+​
+Этот блок содержит объявление переменных среды, которые будет использовать Docker-образ.
+
+name указывает на имя переменной, а блок valueFrom загружает настройки из области ConfigMaps с именем calculator и ищет в нём пару с ключом database_url.
+
+Загрузим изменения и проверим работу.
+
+1
+kubectl apply -f configmap.yaml
+2
+​
+и обновим deployment.yaml:
+
+1
+kubectl apply -f deployment.yaml
+2
+​
+Важная особенность работы связки объектов ConfigMap и Deployment:
+Если вы изменили ConfigMap, это не приведет к перезагрузке Deployment. Чтобы принудительно применить изменения к Deployment, нужно выполнить команду:
+
+1
+kubectl rollout restart deployment <deployment-name>
+2
+​
+Проверим работу:
+
+1
+kubectl get pods
+2
+​
+Пример вывода:
+
+1
+NAME                            READY   STATUS    RESTARTS   AGE
+2
+job4j-devops-769df789f6-2xwjd   1/1     Running   0          130m
+3
+job4j-devops-769df789f6-j2bhb   1/1     Running   0          129m
+4
+job4j-devops-769df789f6-srlrh   1/1     Running   0          129m
+5
+​
+Проверим лог:
+
+1
+kubectl logs job4j-devops-769df789f6-2xwjd
+2
+​
+Пример вывода:
+
+1
+  .   ____          _            __ _ _
+2
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+3
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+4
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+5
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+6
+ =========|_|==============|___/=/_/_/_/
+7
+​
+8
+ :: Spring Boot ::                (v3.4.0)
+9
+​
+Вызовем сервис:
+
+1
+curl -i --location 'http://localhost:32409/calc/summarise' --header 'Content-Type: application/json' --data '{
+2
+    "first": 1,
+3
+    "second": 1
+4
+}'
+5
+​
+Пример вывода:
+
+1
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+2
+                                 Dload  Upload   Total   Spent    Left  Speed
+3
+100   129    0    94  100    35     38     14  0:00:02  0:00:02 --:--:--    53
+4
+HTTP/1.1 200
+5
+Content-Type: application/json
+6
+Transfer-Encoding: chunked
+7
+Date: Thu, 06 Mar 2025 11:40:04 GMT
+8
+​
+9
+{"id":5,"firstArg":1.0,"secondArg":1.0,"result":2.0,"createDate":"2025-03-06","operation":"+"}
+10
+​
+Задание:
+Создайте объект ConfigMap.
+Примените настройки к Deployment.yaml.
+Обновите настройки и проверьте работоспособность проекта.
+Загрузите изменения в проект job4j_k8s.
+
+Объекты K8s | ConfigMap [#505383]
+
+
+Объекты K8s | Secret [#505384]
+5 мин.
+Новая
+Красов Василий[#404224]
+6 дней 19 часов 37 сек.
+0
+1
+В этом уроке мы познакомимся с еще одним объектом K8s — Secret. В Kubernetes объект Secret используется для хранения конфиденциальных данных, таких как пароли, OAuth-токены, ключи SSH и API-ключи.
+
+Название Secret (секрет) говорит само за себя — этот объект предназначен для хранения секретной информации, которая не должна находиться в открытом доступе, например, в манифестах ConfigMap.
+
+Основные особенности Secret:
+
+Защита данных — данные в Secret хранятся в base64-кодировке, что не является шифрованием, но скрывает их от простого просмотра.
+Гибкость — Secret можно использовать для передачи данных в подах через переменные окружения, монтировать как файлы в контейнеры или использовать в других ресурсах K8s (например, при аутентификации в Docker Registry).
+Безопасность — Kubernetes может управлять Secret более безопасно, чем если бы вы хранили секретные данные в открытом виде внутри ConfigMap или в манифестах подов.
+Откройте проект job4j_k8s. Создайте файл secret.yaml:
+
+1
+apiVersion: v1
+2
+kind: Secret
+3
+metadata:
+4
+  name: calculator
+5
+type: Opaque
+6
+data:
+7
+  db_username: cG9zdGdyZXM=  # base64-кодированный "postgres"
+8
+  db_password: cGFzc3dvcmQ=  # base64-кодированный "password"
+9
+​
+Пояснения:
+
+name — это имя secret. С помощью него мы будем ссылаться на secret из других файлов.
+type указывает на тип содержимого. В данном случае Opaque значит, что мы храним данные в виде пары ключ-значение.
+data содержит пары ключ-значение, где данные кодируются в base64.
+Чтобы зашифровать, можно использовать команду в Git Bash:
+
+1
+echo -n "postgres" | base64
+2
+cG9zdGdyZXM=
+3
+echo -n "password" | base64
+4
+cGFzc3dvcmQ=
+5
+​
+Теперь, по аналогии с configMap, подключим их к Deployment:
+
+1
+- name: SPRING_DATASOURCE_USERNAME
+2
+  valueFrom:
+3
+    secretKeyRef:
+4
+      name: calculator
+5
+      key: db_username
+6
+- name: SPRING_DATASOURCE_PASSWORD
+7
+  valueFrom:
+8
+    secretKeyRef:
+9
+      name: calculator
+10
+      key: db_password
+11
+​
+Полный deployment.yaml:
+
+1
+apiVersion: apps/v1
+2
+kind: Deployment
+3
+metadata:
+4
+  name: job4j-devops
+5
+  labels:
+6
+    app: calculator
+7
+spec:
+8
+  replicas: 3
+9
+  selector:
+10
+    matchLabels:
+11
+      app: calculator
+12
+  template:
+13
+    metadata:
+14
+      labels:
+15
+        app: calculator
+16
+    spec:
+17
+      containers:
+18
+        - name: calculator
+19
+          image: parsentev/job4j_devops:v.1.0.1
+20
+          ports:
+21
+            - containerPort: 8080
+22
+          env:
+23
+            - name: SPRING_DATASOURCE_URL
+24
+              valueFrom:
+25
+                configMapKeyRef:
+26
+                  name: calculator
+27
+                  key: database_url
+28
+            - name: SPRING_DATASOURCE_USERNAME
+29
+              valueFrom:
+30
+                secretKeyRef:
+31
+                  name: calculator
+32
+                  key: db_username
+33
+            - name: SPRING_DATASOURCE_PASSWORD
+34
+              valueFrom:
+35
+                secretKeyRef:
+36
+                  name: calculator
+37
+                  key: db_password
+38
+​
+Применим манифесты secret.yaml и deployment.yaml:
+
+1
+kubectl apply -f .\secret.yaml
+2
+secret/calculator created
+3
+​
+4
+kubectl apply -f .\deployment.yaml
+5
+deployment.apps/job4j-devops configured
+6
+​
+7
+kubectl get pods
+8
+NAME                            READY   STATUS              RESTARTS   AGE
+9
+job4j-devops-6cc8ccffb4-hkwrn   1/1     Running             0          11s
+10
+job4j-devops-6cc8ccffb4-lg85g   0/1     ContainerCreating   0          4s
+11
+job4j-devops-769df789f6-2xwjd   1/1     Running             0          26h
+12
+job4j-devops-769df789f6-j2bhb   1/1     Terminating         0          26h
+13
+job4j-devops-769df789f6-srlrh   1/1     Running             0          26h
+14
+​
+15
+kubectl get pods
+16
+NAME                            READY   STATUS    RESTARTS   AGE
+17
+job4j-devops-6cc8ccffb4-hkwrn   1/1     Running   0          4m55s
+18
+job4j-devops-6cc8ccffb4-lg85g   1/1     Running   0          4m48s
+19
+job4j-devops-6cc8ccffb4-ztzkz   1/1     Running   0          4m42s
+20
+​
+Лог пода:
+
+1
+kubectl logs job4j-devops-6cc8ccffb4-hkwrn
+2
+​
+3
+  .   ____          _            __ _ _
+4
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+5
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+6
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+7
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+8
+ =========|_|==============|___/=/_/_/_/
+9
+​
+10
+ :: Spring Boot ::                (v3.4.0)
+11
+​
+Задание
+Создайте манифест secret.yaml. Вынесите в него логин и пароль для работы с базой данных.
+Поправьте манифест deployment.yaml, чтобы в нем появились переменные среды для логина и пароля, которые загружаются из манифеста Secret.yaml.
+Примените манифесты и убедитесь в корректной работе.
+Загрузите изменения в репозиторий. Пришлите ссылку.
+
+Объекты K8s | Secret [#505384]
+
+
+Pipeline для K8s [#505385]
+2 мин.
+Новая
+Красов Василий[#404224]
+11 дней 18 часов 54 сек.
+1
+0
+В этом уроке мы сделаем pipeline для развертывания манифестов K8s.
+
+Сначала нам нужно настроить агента для K8s. Так как кластер у нас развернут на хост-машине, нам нужно сделать её агентом для Jenkins. Для этого нужно добавить публичный ключ в ~/.ssh/authorized_keys и установить JDK 17.
+
+Откройте PuTTY и соединитесь с хост-машиной.
+
+1
+ssh vboxuser@192.168.0.106
+2
+​
+Напомню, что IP — это адрес вашей виртуальной машины.
+
+Теперь зайдите в контейнер Jenkins.
+
+1
+docker exec -it jenkins bash
+2
+​
+Выведите на консоль публичный ключ.
+
+1
+cat ~/.ssh/id_rsa.pub
+2
+​
+Примерный вывод:
+
+1
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDau4AUWeiw== devops@job4j.ru
+2
+​
+Далее скопируйте ключ и выйдите из контейнера Jenkins.
+
+1
+exit
+2
+​
+Теперь вам нужно вставить этот текст в файл ~/.ssh/authorized_keys.
+
+1
+echo "ТЕКСТ_СКОПИРОВАННЫЙ ИЗ id_rsa.pub контейнера jenkins" > ~/.ssh/authorized_keys
+2
+​
+После этого проверьте работу. Снова зайдите в контейнер Jenkins и проверьте соединение.
+
+1
+docker exec -it jenkins bash
+2
+ssh vboxuser@192.168.0.106
+3
+​
+vboxuser — это пользователь хост-машины и его IP. У нас не должно запрашиваться пароль.
+
+Теперь осталось установить JDK 17.
+
+1
+su -
+2
+sudo apt update
+3
+sudo apt install openjdk-17-jdk
+4
+​
+Теперь идем в настройки Jenkins и добавляем агента agent-kube.
+
+Делаем по аналогии с ссылкой.
+
+Напомню, важно правильно указать пользователя. Он будет vboxuser, если вы ничего не меняли.
+
+Все настройки сделаны, теперь нужно написать простой скрипт для загрузки.
+
+Откройте проект job4j_k8s и добавьте в корень файл Jenkinsfile:
+
+1
+pipeline {
+2
+    agent { label 'agent-kube' }
+3
+​
+4
+    tools {
+5
+        git 'Default'
+6
+    }
+7
+​
+8
+    stages {
+9
+        stage('kubectl') {
+10
+            steps {
+11
+                script {
+12
+                    sh 'kubectl version'
+13
+                    sh 'kubectl apply -f secret.yaml'
+14
+                    sh 'kubectl apply -f configmap.yaml'
+15
+                    sh 'kubectl apply -f deployment.yaml'
+16
+                    sh 'kubectl apply -f service.yaml'
+17
+                }
+18
+            }
+19
+        }
+20
+    }
+21
+}
+22
+​
+После этого создайте новый Pipeline, укажите загрузку и GitHub. Запустите Pipeline.
+
+Задание:
+Настройте агента agent-kube. Это должна быть хост-машина с Minikube.
+Создайте Jenkinsfile.
+Создайте новый pipeline.
+На проверку пришлите лог выполнения pipeline.
+
+Обзор | Установка Helm Charts [#505387]
+1 мин.
+Новая
+Красов Василий[#404224]
+5 дней 19 часов 51 сек.
+0
+0
+В этом уроке мы поговорим о дополнительном инструменте в работе Kubernetes — Helm Charts.
+
+Если мы посмотрим на предыдущие уроки, то увидим, что любое приложение, развернутое в Kubernetes, требует минимум четырёх манифестов:
+
+secret.yaml
+configmap.yaml
+deployment.yaml
+service.yaml
+Helm Charts позволяет упростить создание и поддержку подобных пакетов манифестов для приложений.
+
+По сути, Helm Charts — это некий аналог Maven или Gradle для подключения библиотек к вашему проекту, только в качестве библиотек выступают пакеты манифестов, а объект, куда подключаются манифесты, — это сервис Kubernetes.
+
+Helm — это пакетный менеджер для Kubernetes, который упрощает развертывание приложений на Kubernetes. С помощью Helm можно создавать, управлять и использовать "чарты" — преднастроенные шаблоны, которые описывают Kubernetes-ресурсы, такие как поды, сервисы и деплойменты.
+
+Чарты Helm значительно упрощают процессы установки и конфигурации приложений, позволяя вам быстро и удобно разворачивать сложные системы.
+
+Основные компоненты Helm:
+
+Helm Client — инструмент командной строки для работы с чартами.
+Helm Chart — пакет, содержащий все файлы, необходимые для развертывания приложения в Kubernetes.
+Helm Repository — место хранения чартов, куда можно загружать и откуда скачивать чарты.
+Установка Helm:
+
+Helm, по аналогии с Maven, представляет собой исполняемый файл.
+Скачайте архив с официального репозитория.
+
+В моем случае я скачал версию для Windows amd64.
+
+Распаковал в папку C:\Tools\Helm.
+
+Далее нужно добавить этот путь в системную переменную PATH.
+
+После этого проверьте в консоли команду:
+
+1
+helm version
+2
+​
+Пример вывода:
+
+1
+version.BuildInfo{Version:"v3.17.1", GitCommit:"980d8ac1939e39138101364400756af2bdee1da5", GitTreeState:"clean", GoVersion:"go1.23.5"}
+2
+​
+Задания:
+
+Установить Helm.
+Выполнить команду helm version.
+Отправить на проверку вывод команды helm version.
+
+Обзор | Установка Helm Charts [#505387]
+
+Объекты K8s | Ingress [#505386]
+5 мин.
+Новая
+Красов Василий[#404224]
+21 дней 19 часов 2 сек.
+0
+2
+В этом уроке мы поговорим про ещё один объект K8s — Ingress.
+
+Ingress — это ещё один способ маршрутизации трафика в Kubernetes, который полезен для управления внешним доступом к сервисам в кластере, в том числе для сложных сценариев, когда требуется гибкость и контроль над маршрутизацией HTTP(S) трафика.
+
+В предыдущем уроке мы установили Helm — менеджер пакетов для K8s. С его помощью мы установим HTTP-сервер Nginx.
+
+NGINX — это веб-сервер и обратный прокси-сервер, который используется для обработки HTTP(S)-запросов, а также для балансировки нагрузки, кэширования и других задач, связанных с производительностью и доступностью веб-приложений. Он был разработан для того, чтобы быть быстрым, лёгким и масштабируемым.
+
+Вот основные функции и особенности NGINX:
+
+Веб-сервер: NGINX может обслуживать статические файлы, такие как HTML, изображения, CSS, JavaScript. Он эффективно обрабатывает множество одновременных соединений, что делает его подходящим для высоконагруженных веб-сайтов.
+Обратный прокси: NGINX может работать как прокси-сервер, который принимает запросы от клиентов и перенаправляет их на другие серверы или приложения. Это позволяет скрывать внутреннюю инфраструктуру от внешних пользователей и обеспечивать безопасность.
+Балансировка нагрузки: NGINX может распределять входящий трафик между несколькими серверами, что повышает отказоустойчивость и масштабируемость приложений.
+SSL/TLS шифрование: NGINX поддерживает работу с протоколами безопасности, такими как HTTPS, и может обрабатывать SSL/TLS-сертификаты для обеспечения безопасной передачи данных.
+Кэширование: NGINX позволяет кэшировать ответы от серверов, что снижает нагрузку на серверы приложений и ускоряет время отклика.
+Поддержка протоколов: NGINX поддерживает множество различных протоколов, таких как HTTP/1.1, HTTP/2, WebSocket и другие, что делает его универсальным решением для разных типов приложений.
+Использование в микросервисах: В Kubernetes и других контейнерных платформах NGINX часто используется как Ingress Controller, который управляет маршрутизацией трафика между различными сервисами в кластере.
+Например, платформа job4j запущена на Java, но трафик распределяется через Nginx. То есть все запросы, которые приходят на сайт job4j.ru, сначала попадают в Nginx, а он, в свою очередь, перенаправляет их на сервер Java.
+
+Мы можем установить сервис Nginx самостоятельно, создав манифесты развертывания, но теперь это делать не нужно, потому что мы установили Helm.
+
+Запустите Docker for Windows, откройте консоль и выполните следующую команду.
+
+Вначале нужно подключить репозиторий для Nginx.
+Официальный сайт с множеством Helm Charts — https://artifacthub.io/
+
+1
+helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
+2
+helm repo update
+3
+​
+Теперь можно установить ingress-nginx.
+
+1
+helm install nginx-ingress ingress-nginx/ingress-nginx
+2
+​
+Если всё прошло штатно, то можно получить список запущенных Pods.
+
+1
+kubectl get pods
+2
+​
+1
+NAME                                                      READY   STATUS    RESTARTS        AGE
+2
+job4j-devops-6cc8ccffb4-hkwrn                             1/1     Running   1 (8m37s ago)   3d21h
+3
+job4j-devops-6cc8ccffb4-lg85g                             1/1     Running   1 (8m37s ago)   3d21h
+4
+job4j-devops-6cc8ccffb4-ztzkz                             1/1     Running   1 (8m37s ago)   3d21h
+5
+nginx-ingress-ingress-nginx-controller-577f5578c8-l29ls   1/1     Running   0               2m32s
+6
+​
+Последний в списке — это и есть Nginx.
+
+Теперь наша задача — связать наше приложение и Nginx. Для этого нам нужно создать объект Ingress.
+Откройте проект job4j_k8s и создайте файл ingress.yaml.
+
+Наша задача — перенаправить все запросы с Nginx на контроллер Service, который в свою очередь будет перенаправлять запросы на наши Pods приложения calculator.
+
+1
+apiVersion: networking.k8s.io/v1
+2
+kind: Ingress
+3
+metadata:
+4
+  name: calculator-ingress
+5
+  annotations:
+6
+    kubernetes.io/ingress.class: "nginx"
+7
+    nginx.ingress.kubernetes.io/rewrite-target: /
+8
+spec:
+9
+  rules:
+10
+    - host: localhost
+11
+      http:
+12
+        paths:
+13
+          - path: /
+14
+            pathType: Prefix
+15
+            backend:
+16
+              service:
+17
+                name: calculator-service
+18
+                port:
+19
+                  number: 8080
+20
+​
+Здесь стоит разобраться с двумя моментами:
+
+kubernetes.io/ingress.class: "nginx" — этот параметр связывает Ingress Nginx и Ingress Calculator-Service.
+Список контроллеров можно получить командой:
+
+1
+kubectl get ingressclass
+2
+​
+1
+NAME    CONTROLLER             PARAMETERS   AGE
+2
+nginx   k8s.io/ingress-nginx   <none>       50m
+3
+​
+nginx.ingress.kubernetes.io/rewrite-target: / — этот параметр указывает, как перенаправлять запросы с Nginx на сервис. Здесь можно добавить проверку на token или сразу перенаправить на корень проекта (/calc).
+
+Загрузим манифест Ingress и проверим работу сервиса.
+
+1
+kubectl apply -f ingress.yaml
+2
+​
+Вывод сервиса напрямую через Nginx:
+
+1
+curl http://localhost/calc/
+2
+​
+1
+[{"id":1,"firstArg":1.0,"secondArg":1.0,"result":2.0,"createDate":null,"operation":"+"},
+2
+ {"id":2,"firstArg":1.0,"secondArg":1.0,"result":2.0,"createDate":"2025-02-24","operation":"+"},
+3
+ {"id":3,"firstArg":100.0,"secondArg":100.0,"result":200.0,"createDate":"2025-02-24","operation":"+"},
+4
+ {"id":4,"firstArg":1.0,"secondArg":1.0,"result":2.0,"createDate":"2025-03-06","operation":"+"},
+5
+ {"id":5,"firstArg":1.0,"secondArg":1.0,"result":2.0,"createDate":"2025-03-06","operation":"+"},
+6
+ {"id":6,"firstArg":1.0,"secondArg":1.0,"result":2.0,"createDate":"2025-03-11","operation":"+"}]
+7
+​
+Задание
+
+Подключите Ingress Nginx контроллер к K8s.
+
+Создайте ingress.yaml в проекте job4j_k8s.
+
+Загрузите манифесты, проверьте работу приложения через CURL напрямую с NGINX.
+
+На проверку пришлите вывод команд:
+
+kubectl get pods
+kubectl get ingress
+curl http://localhost/calc/
+
+Объекты K8s | Ingress [#505386]
+
+
+Создание Helm Charts для проекта job4j_k8s [#505388]
+9 мин.
+Новая
+Красов Василий[#404224]
+5 дней 16 часов 38 сек.
+0
+1
+В этом уроке мы создадим Helm Charts для проекта job4j_k8s.
+
+Откройте консоль и перейдите в папку c:\projects. Предполагается, что в этой папке находится папка job4j_k8s с проектом.
+
+Выполните команду:
+
+1
+helm create job4j_k8s
+2
+​
+Эта команда создаст пакет данных в каталоге job4j_k8s.
+
+Начнём с файла Charts.yaml:
+
+1
+apiVersion: v2
+2
+name: job4j-k8s
+3
+description: A Helm chart for Kubernetes
+4
+type: application
+5
+version: 0.1.0
+6
+appVersion: "1.16.0"
+7
+​
+Папка templates содержит манифесты развертывания, куда мы будем копировать наши файлы. Предварительно удалите предыдущие YAML-файлы из этой папки:
+
+secret.yaml
+configmap.yaml
+deployment.yaml
+service.yaml
+ingress.yaml
+Теперь самое интересное — файл values.yaml. Этот файл содержит пары ключ-значение, которые подставляются в шаблоны из папки templates. Вначале удалите содержимое файла values.yaml — мы будем его заполнять самостоятельно.
+
+Начнём с файла secret.yaml:
+
+1
+apiVersion: v1
+2
+kind: Secret
+3
+metadata:
+4
+  name: calculator
+5
+type: Opaque
+6
+data:
+7
+  db_username: {{ .Values.secret.username | quote }}
+8
+  db_password: {{ .Values.secret.password | quote }}
+9
+​
+Теперь в файле values.yaml добавим ключи:
+
+1
+secret:
+2
+  username: "cG9zdGdyZXM="   # base64-кодированное "postgres"
+3
+  password: "cGFzc3dvcmQ="   # base64-кодированное "password"
+4
+​
+Файл configmap.yaml:
+
+1
+apiVersion: v1
+2
+kind: ConfigMap
+3
+metadata:
+4
+  name: calculator
+5
+data:
+6
+  database_url: {{ .Values.config.database_url | quote }}
+7
+​
+В файле values.yaml:
+
+1
+config:
+2
+  database_url: "jdbc:postgresql://192.168.56.1:5432/job4j_devops"
+3
+​
+Файл deployment.yaml:
+
+1
+    spec:
+2
+      containers:
+3
+        - name: calculator
+4
+          image: {{ .Values.containers.image | quote }}
+5
+​
+В файле values.yaml:
+
+1
+containers:
+2
+  image: "parsentev/job4j_devops:v.1.0.1"
+3
+​
+Итоговый файл values.yaml:
+
+1
+secret:
+2
+  username: "cG9zdGdyZXM="
+3
+  password: "cGFzc3dvcmQ="
+4
+​
+5
+config:
+6
+  database_url: "jdbc:postgresql://192.168.56.1:5432/job4j_devops"
+7
+​
+8
+containers:
+9
+  image: "parsentev/job4j_devops:v.1.0.1"
+10
+​
+Теперь можно проверить валидность шаблонов и файла values.yaml:
+
+1
+helm lint
+2
+​
+После этого можно сгенерировать манифесты:
+
+1
+helm template .
+2
+​
+Вывод будет примерно таким:
+
+1
+helm template .
+2
+---
+3
+# Source: job4j_k8s/templates/secret.yaml
+4
+apiVersion: v1
+5
+kind: Secret
+6
+metadata:
+7
+  name: calculator
+8
+type: Opaque
+9
+data:
+10
+  db_username: "cG9zdGdyZXM="
+11
+  db_password: "cGFzc3dvcmQ="
+12
+---
+13
+# Source: job4j_k8s/templates/configmap.yaml
+14
+apiVersion: v1
+15
+kind: ConfigMap
+16
+metadata:
+17
+  name: calculator
+18
+data:
+19
+  database_url: "jdbc:postgresql://192.168.56.1:5432/job4j_devops"
+20
+---
+21
+# Source: job4j_k8s/templates/service.yaml
+22
+apiVersion: v1
+23
+kind: Service
+24
+metadata:
+25
+  name: calculator-service
+26
+spec:
+27
+  type: NodePort
+28
+  selector:
+29
+    app: calculator
+30
+  ports:
+31
+    - port: 8080
+32
+---
+33
+# Source: job4j_k8s/templates/deployment.yaml
+34
+apiVersion: apps/v1
+35
+kind: Deployment
+36
+metadata:
+37
+  name: job4j-devops
+38
+  labels:
+39
+    app: calculator
+40
+spec:
+41
+  replicas: 3
+42
+  selector:
+43
+    matchLabels:
+44
+      app: calculator
+45
+  template:
+46
+    metadata:
+47
+      labels:
+48
+        app: calculator
+49
+    spec:
+50
+      containers:
+51
+        - name: calculator
+52
+          image: "parsentev/job4j_devops:v.1.0.1"
+53
+          ports:
+54
+            - containerPort: 8080
+55
+          env:
+56
+            - name: SPRING_DATASOURCE_URL
+57
+              valueFrom:
+58
+                configMapKeyRef:
+59
+                  name: calculator
+60
+                  key: database_url
+61
+            - name: SPRING_DATASOURCE_USERNAME
+62
+              valueFrom:
+63
+                secretKeyRef:
+64
+                  name: calculator
+65
+                  key: db_username
+66
+            - name: SPRING_DATASOURCE_PASSWORD
+67
+              valueFrom:
+68
+                secretKeyRef:
+69
+                  name: calculator
+70
+                  key: db_password
+71
+---
+72
+# Source: job4j_k8s/templates/ingress.yaml
+73
+apiVersion: networking.k8s.io/v1
+74
+kind: Ingress
+75
+metadata:
+76
+  name: calculator-ingress
+77
+  annotations:
+78
+    kubernetes.io/ingress.class: "nginx"
+79
+    nginx.ingress.kubernetes.io/rewrite-target: /
+80
+spec:
+81
+  rules:
+82
+    - host: localhost
+83
+      http:
+84
+        paths:
+85
+          - path: /
+86
+            pathType: Prefix
+87
+            backend:
+88
+              service:
+89
+                name: calculator-service
+90
+                port:
+91
+                  number: 8080
+92
+​
+Дело осталось за малым — установить Charts job4j-k8s.
+
+Есть общее правило: если вы используете Helm, то все манифесты загружаются только через него (по аналогии с liquibase и базами данных).
+
+Сначала нужно удалить предыдущие версии манифестов, так как Helm не сможет их создать, если они уже существуют:
+
+1
+kubectl delete ingress calculator-ingress
+2
+kubectl delete service calculator-service
+3
+kubectl delete deployment job4j-devops
+4
+kubectl delete configmap calculator
+5
+kubectl delete secret calculator
+6
+​
+Теперь создайте релиз Charts. Выполните команду внутри папки c:\projects\job4j_k8s:
+
+1
+helm upgrade --install job4j-k8s.v.0.0.1 .
+2
+​
+Проверьте логи pods и протестируйте работу сервиса:
+
+1
+curl http://localhost/calc/
+2
+​
+Ожидаемый вывод:
+
+1
+[{"id":1,"firstArg":1.0,"secondArg":1.0,"result":2.0,"createDate":null,"operation":"+"},
+2
+ {"id":2,"firstArg":1.0,"secondArg":1.0,"result":2.0,"createDate":"2025-02-24","operation":"+"},
+3
+ {"id":3,"firstArg":100.0,"secondArg":100.0,"result":200.0,"createDate":"2025-02-24","operation":"+"},
+4
+ {"id":4,"firstArg":1.0,"secondArg":1.0,"result":2.0,"createDate":"2025-03-06","operation":"+"},
+5
+ {"id":5,"firstArg":1.0,"secondArg":1.0,"result":2.0,"createDate":"2025-03-06","operation":"+"},
+6
+ {"id":6,"firstArg":1.0,"secondArg":1.0,"result":2.0,"createDate":"2025-03-11","operation":"+"}]
+7
+​
+Задание
+
+Создайте Helm Charts для проекта job4j_k8s.
+Удалите предыдущие манифесты и запустите установку манифестов через Helm.
+Проверьте работу сервиса через curl.
+

@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kubernetes 2026 — Курс для backend-разработчика с DevOps-ответственностью</title>
+<style>
+  :root {
+    --blue: #1a56db;
+    --dark: #111928;
+    --gray: #6b7280;
+    --light: #f9fafb;
+    --border: #e5e7eb;
+    --green: #057a55;
+    --red: #c81e1e;
+    --yellow: #c27803;
+    --code-bg: #1e1e2e;
+    --code-text: #cdd6f4;
+    --summary-bg: #eff6ff;
+    --summary-border: #1a56db;
+    --warn-bg: #fffbeb;
+    --warn-border: #d97706;
+    --tip-bg: #f0fdf4;
+    --tip-border: #16a34a;
+    --story-bg: #fdf4ff;
+    --story-border: #9333ea;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--dark);
+    background: #fff;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+  /* Cover */
+  .cover {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1a56db 50%, #3b82f6 100%);
+    color: white;
+    border-radius: 16px;
+    padding: 48px 40px;
+    margin-bottom: 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: 'K8S';
+    position: absolute;
+    right: -20px;
+    top: -20px;
+    font-size: 180px;
+    font-weight: 900;
+    color: rgba(255,255,255,0.05);
+    font-family: monospace;
+  }
+  .cover h1 { font-size: 32px; font-weight: 800; margin-bottom: 12px; line-height: 1.2; }
+  .cover .subtitle { font-size: 16px; color: rgba(255,255,255,0.85); margin-bottom: 24px; }
+  .cover .meta { display: flex; gap: 24px; flex-wrap: wrap; }
+  .cover .badge {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  /* TOC */
+  .toc {
+    background: var(--light);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 48px;
+  }
+  .toc h2 { font-size: 16px; color: var(--gray); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 16px; }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin: 6px 0; }
+  .toc a { color: var(--blue); text-decoration: none; font-weight: 500; }
+  .toc a:hover { text-decoration: underline; }
+  /* Lessons */
+  .lesson {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 48px;
+    overflow: hidden;
+  }
+  .lesson-header {
+    background: linear-gradient(90deg, var(--blue) 0%, #2563eb 100%);
+    color: white;
+    padding: 24px 32px;
+  }
+  .lesson-header .num { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: rgba(255,255,255,0.7); margin-bottom: 4px; }
+  .lesson-header h2 { font-size: 24px; font-weight: 800; }
+  .lesson-body { padding: 32px; }
+  h3 { font-size: 18px; font-weight: 700; margin: 32px 0 12px; color: var(--dark); border-bottom: 2px solid var(--border); padding-bottom: 6px; }
+  h4 { font-size: 15px; font-weight: 700; margin: 20px 0 8px; color: var(--blue); }
+  p { margin: 12px 0; }
+  ul, ol { padding-left: 24px; margin: 12px 0; }
+  li { margin: 6px 0; }
+  strong { font-weight: 700; }
+  /* Code */
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    border-radius: 10px;
+    padding: 20px 24px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+    font-size: 13.5px;
+    line-height: 1.6;
+    margin: 16px 0;
+    position: relative;
+  }
+  code {
+    background: #f1f5f9;
+    color: #be185d;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-size: 13px;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; border-radius: 0; }
+  .comment { color: #7f849c; }
+  .keyword { color: #cba6f7; }
+  .string { color: #a6e3a1; }
+  .yaml-key { color: #89b4fa; }
+  .yaml-val { color: #fab387; }
+  /* Callouts */
+  .callout {
+    border-left: 4px solid;
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    margin: 20px 0;
+    font-size: 14px;
+  }
+  .callout.warn { background: var(--warn-bg); border-color: var(--warn-border); }
+  .callout.tip  { background: var(--tip-bg);  border-color: var(--tip-border);  }
+  .callout.story{ background: var(--story-bg);border-color: var(--story-border);}
+  .callout .callout-title { font-weight: 700; margin-bottom: 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+  .callout.warn .callout-title  { color: var(--yellow); }
+  .callout.tip  .callout-title  { color: var(--green);  }
+  .callout.story .callout-title { color: #9333ea; }
+  /* Summary */
+  .summary {
+    background: var(--summary-bg);
+    border: 2px solid var(--summary-border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-top: 36px;
+  }
+  .summary h3 { font-size: 16px; color: var(--blue); border: none; margin: 0 0 16px; padding: 0; }
+  .summary ul { padding-left: 20px; }
+  .summary li { margin: 8px 0; font-size: 14px; }
+  /* Table */
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+  th { background: #f1f5f9; font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid var(--border); }
+  td { padding: 8px 14px; border: 1px solid var(--border); }
+  tr:nth-child(even) td { background: #fafafa; }
+  /* Deprecated badge */
+  .dep { background: #fee2e2; color: #991b1b; border-radius: 4px; padding: 1px 6px; font-size: 11px; font-weight: 700; margin-left: 6px; }
+  .new { background: #dcfce7; color: #166534; border-radius: 4px; padding: 1px 6px; font-size: 11px; font-weight: 700; margin-left: 6px; }
+  /* Checklist */
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { padding: 6px 0 6px 28px; position: relative; }
+  .checklist li::before { content: '☐'; position: absolute; left: 0; color: var(--blue); }
+  /* Version badge */
+  .version-block {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 16px 0;
+    font-size: 13px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .version-block span { color: var(--gray); }
+  .version-block strong { color: var(--dark); }
+  hr { border: none; border-top: 2px solid var(--border); margin: 28px 0; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+  .two-col .block { background: var(--light); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  .two-col .block .label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--gray); margin-bottom: 6px; }
+  @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="num">Курс</div>
+  <h1>Kubernetes для backend-разработчика<br>с DevOps-ответственностью</h1>
+  <div class="subtitle">Практический курс от тех-лида. Production-ready с первого дня.</div>
+  <div class="meta">
+    <span class="badge">Kubernetes 1.35</span>
+    <span class="badge">Helm 3.17</span>
+    <span class="badge">Java 21 / Spring Boot 3.4</span>
+    <span class="badge">2026</span>
+  </div>
+</div>
+
+<!-- VERSION BAR -->
+<div class="version-block">
+  <div><span>Kubernetes</span><br><strong>1.35.x</strong></div>
+  <div><span>minikube</span><br><strong>1.38.x</strong></div>
+  <div><span>kubectl</span><br><strong>1.35.x</strong></div>
+  <div><span>Helm</span><br><strong>3.17.x</strong></div>
+  <div><span>containerd</span><br><strong>1.7.x (runtime)</strong></div>
+  <div><span>Java</span><br><strong>21 LTS / Spring Boot 3.4</strong></div>
+</div>
+
+<!-- TOC -->
+<div class="toc">
+  <h2>Содержание</h2>
+  <ol>
+    <li><a href="#l1">Зачем Kubernetes — настоящие причины</a></li>
+    <li><a href="#l2">Установка (minikube + kubectl + Helm)</a></li>
+    <li><a href="#l3">Архитектура: база данных + роботы</a></li>
+    <li><a href="#l4">Pod — базовая единица</a></li>
+    <li><a href="#l5">Deployment, ReplicaSet и жизненный цикл</a></li>
+    <li><a href="#l6">Service и сетевая модель</a></li>
+    <li><a href="#l7">Ingress — единая точка входа</a></li>
+    <li><a href="#l8">ConfigMap и Secret</a></li>
+    <li><a href="#l9">Persistent Volumes — данные, которые выживают</a></li>
+    <li><a href="#l10">Resources, Probes и стабильная работа</a></li>
+    <li><a href="#l11">Жизнь в production: дебаг, логи, откаты</a></li>
+    <li><a href="#l12">Helm — пакетный менеджер для K8s</a></li>
+    <li><a href="#l13">CI/CD Pipeline и GitOps</a></li>
+    <li><a href="#l14">Доп. урок: k3s — Kubernetes на реальном VPS</a></li>
+  </ol>
+</div>
+
+<!-- ===== LESSON 1 ===== -->
+<div class="lesson" id="l1">
+  <div class="lesson-header">
+    <div class="num">Урок 1</div>
+    <h2>Зачем Kubernetes — настоящие причины</h2>
+  </div>
+  <div class="lesson-body">
+
+    <p>Ты, скорее всего, уже слышал: «Kubernetes оркеструет контейнеры». Это правда, но ничего не объясняет. Давай разберём конкретно — какие задачи ты не сможешь решить без него и почему Docker Compose перестаёт справляться в реальном продакшене.</p>
+
+    <h3>Проблема: один сервер — точка отказа</h3>
+    <p>Представь: твой сервис крутится на одной машине. Сервер упал — всё лежит. Нагрузка выросла в 10 раз — сервис тормозит. Деплоишь новую версию — сервис недоступен 30 секунд. Это неприемлемо для production.</p>
+
+    <h3>Масштабирование вглубь vs вширь</h3>
+    <p><strong>Вглубь (vertical scaling)</strong> — купи сервер мощнее. Работает, но: сервер в 2 раза мощнее стоит в 3–5 раз дороже. Есть физический потолок. И всё равно остаётся точкой отказа.</p>
+    <p><strong>Вширь (horizontal scaling)</strong> — взять много обычных серверов, распределить нагрузку между ними. Дешевле, потолка нет. Именно эту задачу и решает Kubernetes.</p>
+
+    <div class="two-col">
+      <div class="block">
+        <div class="label">❌ Без Kubernetes</div>
+        <ul>
+          <li>1 сервер — 1 точка отказа</li>
+          <li>Деплой = даунтайм</li>
+          <li>Упал контейнер — ручной перезапуск</li>
+          <li>Нагрузка выросла — звони в 3 ночи</li>
+        </ul>
+      </div>
+      <div class="block">
+        <div class="label">✅ С Kubernetes</div>
+        <ul>
+          <li>N серверов — нет точки отказа</li>
+          <li>Rolling update — нулевой даунтайм</li>
+          <li>Упал Pod — автоматически пересоздан</li>
+          <li>HPA — автомасштабирование по метрикам</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Stateless vs Stateful: фундаментальное различие</h3>
+    <p>Чтобы масштабирование работало, твоё приложение должно быть <strong>stateless</strong> — не хранить состояние внутри процесса. Любой запрос можно обработать на любой копии, результат одинаков.</p>
+    <ul>
+      <li><strong>Stateless (горизонтально масштабируется легко)</strong> — REST API, бизнес-логика, gateway. Сессии в JWT, не в памяти сервера.</li>
+      <li><strong>Stateful (нужен особый подход)</strong> — PostgreSQL, Redis, Kafka. Данные на диске. Для них в K8s есть StatefulSet.</li>
+    </ul>
+
+    <div class="callout tip">
+      <div class="callout-title">💡 Лайфхак тех-лида</div>
+      Если твой Spring Boot хранит что-то в <code>HttpSession</code> или в памяти между запросами — это stateful. В K8s с несколькими репликами это сломается: один запрос попадёт на реплику A, другой — на реплику B, и сессия пропадёт. Переходи на JWT + Redis (или Spring Session) ещё до K8s.
+    </div>
+
+    <h3>Что Kubernetes делает за тебя каждый день</h3>
+    <table>
+      <tr><th>Задача</th><th>Что K8s делает</th></tr>
+      <tr><td>Контейнер упал</td><td>Автоматически перезапускает (self-healing)</td></tr>
+      <tr><td>Сервер вышел из строя</td><td>Переносит Pod'ы на живые узлы</td></tr>
+      <tr><td>Нагрузка выросла</td><td>HPA создаёт новые реплики (Horizontal Pod Autoscaler)</td></tr>
+      <tr><td>Деплой новой версии</td><td>Rolling update — по одному Pod'у, без даунтайма</td></tr>
+      <tr><td>Новая версия сломалась</td><td>Rollback одной командой за 30 секунд</td></tr>
+      <tr><td>Service Discovery</td><td>DNS: <code>order-svc:8080</code> работает без хардкода IP</td></tr>
+      <tr><td>Конфигурация по средам</td><td>ConfigMap / Secret отдельно от кода</td></tr>
+    </table>
+
+    <h3>Kubernetes в 2026: цифры</h3>
+    <ul>
+      <li>Текущая стабильная версия: <strong>1.35.x</strong> (релизный цикл ~4 месяца).</li>
+      <li>Kubernetes 1.30+ — Docker как container runtime полностью убран. Используется <strong>containerd</strong>.</li>
+      <li>92% компаний используют K8s в production (CNCF Survey 2025).</li>
+      <li>Managed K8s: AWS EKS, Google GKE, Azure AKS — ни один крупный cloud не обходится без него.</li>
+    </ul>
+
+    <div class="callout warn">
+      <div class="callout-title">⚠️ Важно: Docker ≠ container runtime с K8s 1.24+</div>
+      <p>Kubernetes больше не использует Docker как среду выполнения. Используется <strong>containerd</strong>. Но это не значит, что образы, собранные с помощью Docker, перестали работать — они OCI-совместимы и работают отлично. Просто сам Docker daemon больше не нужен на Worker Node'ах.</p>
+    </div>
+
+    <h3>Docker Compose vs Kubernetes</h3>
+    <table>
+      <tr><th>Критерий</th><th>Docker Compose</th><th>Kubernetes</th></tr>
+      <tr><td>Где запускается</td><td>Одна машина</td><td>Кластер (1–N машин)</td></tr>
+      <tr><td>Масштабирование</td><td>Вручную</td><td>Автоматическое (HPA)</td></tr>
+      <tr><td>Self-healing</td><td><code>restart: always</code></td><td>Полноценный: перезапуск, перенос на другой узел</td></tr>
+      <tr><td>Балансировка нагрузки</td><td>Нет (нужен nginx руками)</td><td>Встроенная через Service</td></tr>
+      <tr><td>Zero-downtime деплой</td><td>Нет</td><td>Rolling update из коробки</td></tr>
+      <tr><td>Сложность</td><td>Минимальная</td><td>Высокая</td></tr>
+      <tr><td>Когда использовать</td><td>Разработка, небольшие проекты</td><td>Production, микросервисы</td></tr>
+    </table>
+
+    <div class="summary">
+      <h3>📌 Резюме урока — запомни навсегда</h3>
+      <ul>
+        <li>Kubernetes решает проблемы <strong>масштабирования, отказоустойчивости и zero-downtime деплоя</strong> — это то, что Docker Compose не умеет.</li>
+        <li><strong>Stateless приложение</strong> — это обязательное условие для горизонтального масштабирования. Сессии в JWT, не в памяти.</li>
+        <li>В 2026 году Container Runtime — это <strong>containerd</strong>, не Docker. Образы Docker работают, Docker daemon на узлах — нет.</li>
+        <li>K8s <strong>декларативный</strong>: ты описываешь «что хочу», а не «как сделать». Роботы (контроллеры) сами разбираются как.</li>
+        <li>Текущая стабильная версия — <strong>1.35.x</strong>. Не используй tutorials с версиями 1.25 и ниже — там есть устаревшие API.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LESSON 2 ===== -->
+<div class="lesson" id="l2">
+  <div class="lesson-header">
+    <div class="num">Урок 2</div>
+    <h2>Установка: minikube, kubectl, Helm</h2>
+  </div>
+  <div class="lesson-body">
+
+    <p>Нам нужны три инструмента. Объясню зачем каждый, а не просто «поставь и не думай».</p>
+
+    <h3>Три инструмента и зачем они</h3>
+    <ul>
+      <li><strong>kubectl</strong> — командная строка для управления любым K8s кластером. Это как <code>git</code> для Git. Ты будешь использовать его ежедневно.</li>
+      <li><strong>minikube</strong> — создаёт однонодовый Kubernetes кластер прямо на твоём ноутбуке. Для локальной разработки и обучения. В production используют EKS/GKE/AKS.</li>
+      <li><strong>Helm</strong> — пакетный менеджер для K8s. Установить nginx, postgresql, kafka одной командой. Подробнее в Уроке 12.</li>
+    </ul>
+
+    <div class="callout tip">
+      <div class="callout-title">💡 Почему minikube, а не Docker Desktop Kubernetes?</div>
+      Docker Desktop тоже умеет запускать K8s. Но minikube гибче: поддерживает любую версию K8s, аддоны (Ingress, Dashboard, Metrics Server), мультинодовые кластеры для тестирования. В реальных проектах ты часто захочешь именно minikube.
+    </div>
+
+    <h3>Установка kubectl</h3>
+
+    <h4>Windows (PowerShell от администратора)</h4>
+<pre><span class="comment"># Через winget (рекомендуется)</span>
+winget install -e --id Kubernetes.kubectl
+
+<span class="comment"># Или через Chocolatey</span>
+choco install kubernetes-cli</pre>
+
+    <h4>macOS</h4>
+<pre>brew install kubectl</pre>
+
+    <h4>Linux</h4>
+<pre><span class="comment"># Скачиваем актуальную версию автоматически</span>
+curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+rm kubectl
+
+<span class="comment"># Проверяем</span>
+kubectl version --client</pre>
+
+    <div class="callout warn">
+      <div class="callout-title">⚠️ Версия kubectl должна совпадать с кластером ±1 minor версия</div>
+      kubectl 1.35 работает с кластером 1.34, 1.35, 1.36. Версии должны быть близки — это официальная политика K8s.
+    </div>
+
+    <h3>Установка minikube</h3>
+
+    <h4>Windows</h4>
+<pre>winget install -e --id Kubernetes.minikube</pre>
+
+    <h4>macOS</h4>
+<pre>brew install minikube</pre>
+
+    <h4>Linux</h4>
+<pre>curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
+sudo install minikube-linux-amd64 /usr/local/bin/minikube
+rm minikube-linux-amd64</pre>
+
+    <h3>Запуск кластера</h3>
+<pre><span class="comment"># Рекомендуемый способ — docker driver (нет виртуальных машин)</span>
+minikube start --driver=docker
+
+<span class="comment"># Первый запуск: скачает образ Kubernetes ~500MB, займёт пару минут</span>
+<span class="comment"># Вывод при успехе:</span>
+<span class="string">😄  minikube v1.38.x on Ubuntu 24.04</span>
+<span class="string">✨  Using the docker driver based on user configuration</span>
+<span class="string">📦  Preparing Kubernetes v1.35.x on Docker 27.x ...</span>
+<span class="string">🏄  Done! kubectl is now configured to use "minikube" cluster</span></pre>
+
+    <p><strong>Почему <code>--driver=docker</code>?</strong> Это самый простой и переносимый вариант: minikube создаёт Docker-контейнер, внутри которого работает K8s. Не нужна виртуализация (VirtualBox, KVM). Работает везде, где есть Docker.</p>
+
+    <h3>Проверка установки</h3>
+<pre><span class="comment"># Статус кластера</span>
+minikube status
+
+<span class="comment"># Список узлов (будет один — minikube)</span>
+kubectl get nodes
+
+<span class="comment"># Пример вывода:</span>
+NAME       STATUS   ROLES           AGE   VERSION
+minikube   Ready    control-plane   2m    v1.35.x
+
+<span class="comment"># Информация о кластере</span>
+kubectl cluster-info</pre>
+
+    <h3>Установка Helm</h3>
+
+    <h4>Windows</h4>
+<pre>winget install -e --id Helm.Helm</pre>
+
+    <h4>macOS</h4>
+<pre>brew install helm</pre>
+
+    <h4>Linux</h4>
+<pre>curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash</pre>
+
+<pre><span class="comment"># Проверяем</span>
+helm version
+<span class="comment"># version.BuildInfo{Version:"v3.17.x", ...}</span></pre>
+
+    <h3>Полезные команды minikube</h3>
+<pre><span class="comment"># Веб-интерфейс (откроет браузер)</span>
+minikube dashboard
+
+<span class="comment"># IP адрес кластера (нужен для NodePort доступа)</span>
+minikube ip
+
+<span class="comment"># Остановить кластер (данные сохраняются)</span>
+minikube stop
+
+<span class="comment"># Удалить кластер полностью</span>
+minikube delete
+
+<span class="comment"># Включить Ingress (нужен для Урока 7)</span>
+minikube addons enable ingress
+
+<span class="comment"># Включить Metrics Server (нужен для kubectl top)</span>
+minikube addons enable metrics-server</pre>
+
+    <div class="callout tip">
+      <div class="callout-title">💡 Лайфхак: алиасы, которые экономят часы</div>
+      Добавь в <code>~/.bashrc</code> или <code>~/.zshrc</code>:<br><br>
+<pre>alias k='kubectl'
+alias kgp='kubectl get pods'
+alias kgpa='kubectl get pods --all-namespaces'
+alias kgs='kubectl get svc'
+alias kgd='kubectl get deployments'
+alias kl='kubectl logs'
+alias klf='kubectl logs -f'
+alias kd='kubectl describe'
+alias ke='kubectl exec -it'
+alias kr='kubectl rollout'</pre>
+      После добавления: <code>source ~/.bashrc</code>. Теперь <code>kgp</code> вместо <code>kubectl get pods</code>. На дистанции это тысячи сэкономленных секунд.
+    </div>
+
+    <div class="summary">
+      <h3>📌 Резюме урока — запомни навсегда</h3>
+      <ul>
+        <li><strong>kubectl</strong> — управление кластером. <strong>minikube</strong> — локальный кластер. <strong>Helm</strong> — пакеты для K8s.</li>
+        <li><code>minikube start --driver=docker</code> — рекомендуемый способ запуска. Docker должен быть запущен.</li>
+        <li>Версия kubectl должна совпадать с кластером <strong>±1 minor версия</strong>.</li>
+        <li>Сразу добавь алиасы в shell — сэкономишь время и нервы.</li>
+        <li><code>minikube addons enable ingress</code> и <code>minikube addons enable metrics-server</code> — включи сразу, они понадобятся.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LESSON 3 ===== -->
+<div class="lesson" id="l3">
+  <div class="lesson-header">
+    <div class="num">Урок 3</div>
+    <h2>Архитектура Kubernetes: база данных + роботы</h2>
+  </div>
+  <div class="lesson-body">
+
+    <p>Большинство курсов начинают с перечисления компонентов: «API Server принимает запросы, etcd хранит состояние...». Это скучно и не помогает понять суть. Я объясню по-другому.</p>
+
+    <h3>Главная идея: всё Kubernetes — это база данных и роботы</h3>
+
+    <p><strong>Kubernetes — это распределённая база данных (etcd) и набор роботов-контроллеров, которые непрерывно смотрят в неё и приводят реальность в соответствие с желаемым.</strong></p>
+
+    <p>Когда ты пишешь YAML и делаешь <code>kubectl apply</code> — ты не командуешь «запусти контейнер». Ты кладёшь документ в базу данных, где написано «я хочу чтобы было 3 Pod'а». А роботы сами это реализуют.</p>
+
+<pre>
+┌──────────────────────────── etcd ────────────────────────────┐
+│        (Распределённая key-value БД — мозг кластера)         │
+│                                                              │
+│  {kind: Deployment, name: "order-svc", replicas: 3, ...}    │
+│  {kind: Service,    name: "order-svc", port: 8080, ...}     │
+│  {kind: Pod,        name: "order-svc-abc12", node: "w1",...}│
+└────────────────────────────┬─────────────────────────────────┘
+                             │
+          Роботы непрерывно смотрят в etcd
+                             │
+       ┌─────────────────────┼──────────────────────┐
+       ▼                     ▼                      ▼
+┌─────────────┐     ┌─────────────┐       ┌─────────────┐
+│ Deployment  │     │  Service    │       │  Ingress    │
+│ Controller  │     │  Controller │       │  Controller │
+│             │     │  (kube-proxy│       │  (nginx Pod)│
+│ «Хотели 3   │     │  на узлах)  │       │             │
+│  Pod'а,     │     │             │       │  Перестраивает
+│  есть 2.    │     │  Настраивает│       │  конфиг nginx│
+│  Создаю ещё»│     │  DNS и iptables»    │             │
+└─────────────┘     └─────────────┘       └─────────────┘
+</pre>
+
+    <h3>Reconciliation loop — бесконечный цикл</h3>
+    <p>Каждый контроллер работает в вечном цикле:</p>
+<pre><span class="comment"># Псевдокод работы любого контроллера</span>
+while true:
+    desired = читать из etcd «что хочет пользователь»
+    actual  = посмотреть «что реально сейчас»
+    
+    if actual != desired:
+        сделать действия чтобы actual == desired
+    
+    sleep(немного)  <span class="comment"># и повторить</span></pre>
+
+    <p>Поэтому:</p>
+    <ul>
+      <li>Удалил Pod руками → контроллер видит «было 3, стало 2» → создаёт ещё один.</li>
+      <li>Упал узел → контроллер видит недостачу → создаёт Pod'ы на других узлах.</li>
+      <li>Написал <code>replicas: 5</code> → контроллер видит «хотели 5, есть 3» → создаёт ещё 2.</li>
+    </ul>
+
+    <div class="callout tip">
+      <div class="callout-title">💡 Аналогия с кондиционером</div>
+      Ты не командуешь кондиционеру «включи компрессор на 70%, открой заслонку на 30%». Ты ставишь <strong>желаемую температуру</strong> (22°C). Кондиционер сам непрерывно сравнивает текущую и желаемую и делает что нужно. Kubernetes — то же самое. YAML-файл — это термостат.
+    </div>
+
+    <h3>Компоненты Control Plane</h3>
+
+    <h4>API Server (kube-apiserver)</h4>
+    <p>Единая точка входа для всех запросов. Принимает YAML от kubectl, CI/CD, Helm. Валидирует, аутентифицирует, записывает в etcd.</p>
+<pre><span class="comment"># Всё взаимодействие с кластером — через API Server</span>
+kubectl apply -f deployment.yaml
+  └──▶ API Server: принял YAML → провалидировал → сохранил в etcd
+kubectl get pods
+  └──▶ API Server: прочитал из etcd → вернул тебе список</pre>
+
+    <h4>etcd</h4>
+    <p>Распределённое key-value хранилище. Хранит <strong>всё состояние кластера</strong>. Если etcd умер — кластер «забыл» всё. Pod'ы ещё работают (они уже запущены), но управлять ничем нельзя.</p>
+    <p>Важно: etcd — это не то место куда ты лазишь руками. Ты работаешь через API Server, который работает с etcd за тебя.</p>
+
+    <h4>Scheduler (kube-scheduler)</h4>
+    <p>Решает, на какой Worker Node поставить новый Pod. Учитывает: доступные ресурсы, affinity-правила, taints/tolerations, распределение нагрузки.</p>
+<pre>Scheduler видит: новый Pod без назначенного узла
+  Worker-1: CPU 80%, RAM 70%
+  Worker-2: CPU 30%, RAM 40%  ← свободнее
+  Worker-3: CPU 60%, RAM 50%
+
+Решение: Pod → Worker-2. Записывает в etcd.</pre>
+
+    <h4>Controller Manager</h4>
+    <p>Набор роботов в одном процессе: Deployment Controller, ReplicaSet Controller, Node Controller, Endpoints Controller и ещё ~30 штук. Каждый следит за «своим» типом ресурса.</p>
+
+    <h3>Компоненты Worker Node</h3>
+
+    <h4>kubelet</h4>
+    <p>Агент на каждом узле. Читает из etcd (через API Server) задания для своего узла. Запускает/останавливает контейнеры через containerd. Сообщает статус обратно.</p>
+
+    <h4>kube-proxy</h4>
+    <p>Настраивает сетевые правила (iptables/ipvs) на каждом узле для маршрутизации трафика к Pod'ам. Именно благодаря ему работает <code>ClusterIP</code> — виртуальный IP Service'а.</p>
+
+    <h4>containerd (Container Runtime)</h4>
+    <p>Фактически запускает контейнеры. С K8s 1.24+ — containerd напрямую, без Docker. Это быстрее и правильнее архитектурно. Образы OCI-совместимы — собранные Docker'ом образы работают без изменений.</p>
+
+    <h3>Что происходит при kubectl apply</h3>
+<pre>
+kubectl apply -f deployment.yaml
+       │
+       ▼
+  API Server (принял, провалидировал, сохранил в etcd)
+       │
+       ▼
+  etcd теперь хранит: {Deployment, replicas: 3, image: nginx:1.27}
+       │
+       ▼
+  Deployment Controller (заметил новый Deployment!)
+  «Нужно 3 Pod'а, есть 0. Создаю 3 записи Pod'а в etcd»
+       │
+       ▼
+  Scheduler (заметил 3 Pod'а без узла)
+  «Распределяю по узлам. Worker-1, Worker-2, Worker-2»
+       │
+       ▼
+  kubelet на Worker-1 (заметил Pod для своего узла)
+  «Скачиваю образ nginx:1.27... Запускаю контейнер... Готово»
+       │
+       ▼
+  kubelet сообщает API Server: Pod Running
+</pre>
+
+    <h3>Каждый YAML — задание для конкретного робота</h3>
+    <table>
+      <tr><th>kind в YAML</th><th>Кто обрабатывает</th><th>Что делает</th></tr>
+      <tr><td>Deployment</td><td>Deployment Controller</td><td>Создаёт/удаляет Pod'ы, rolling update</td></tr>
+      <tr><td>Service</td><td>kube-proxy + CoreDNS</td><td>DNS + сетевые правила для трафика</td></tr>
+      <tr><td>Ingress</td><td>Ingress Controller (Pod с nginx)</td><td>Перестраивает nginx.conf</td></tr>
+      <tr><td>ConfigMap</td><td>Нет робота</td><td>Просто лежит в etcd, Pod'ы читают при старте</td></tr>
+      <tr><td>Secret</td><td>Нет робота</td><td>То же что ConfigMap, но с ограниченным доступом</td></tr>
+      <tr><td>PVC</td><td>PV Controller</td><td>Находит или создаёт диск и привязывает к Pod'у</td></tr>
+    </table>
+
+    <div class="callout story">
+      <div class="callout-title">📖 История из практики</div>
+      Джуниор удалил Pod руками и ждал что это остановит приложение. Удивился, что через несколько секунд Pod снова появился. Deployment Controller — вот кто создал новый. Чтобы остановить приложение, нужно удалять Deployment, а не Pod'ы.
+    </div>
+
+    <div class="summary">
+      <h3>📌 Резюме урока — запомни навсегда</h3>
+      <ul>
+        <li>Kubernetes = <strong>etcd (БД) + контроллеры (роботы)</strong>. YAML — это документ в БД, не команда.</li>
+        <li><code>kubectl apply</code> — ты кладёшь <strong>желаемое состояние</strong> в etcd. Контроллеры сами его достигают.</li>
+        <li>Контроллеры работают в <strong>reconciliation loop</strong>: вечно сравнивают желаемое с реальным и исправляют расхождения.</li>
+        <li>Удалить Pod ≠ остановить сервис. Deployment Controller тут же создаст новый. Удаляй <strong>Deployment</strong>.</li>
+        <li>Container Runtime с K8s 1.24+ — <strong>containerd</strong>. Docker daemon на узлах не используется.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LESSON 4 ===== -->
+<div class="lesson" id="l4">
+  <div class="lesson-header">
+    <div class="num">Урок 4</div>
+    <h2>Pod — базовая единица</h2>
+  </div>
+  <div class="lesson-body">
+
+    <p>Pod — минимальная единица развёртывания в Kubernetes. Он содержит один или несколько контейнеров, которые разделяют сетевое пространство (localhost) и тома.</p>
+
+    <h3>Почему Pod, а не просто контейнер?</h3>
+    <p>В 95% случаев Pod = один контейнер. Тогда зачем обёртка? Потому что иногда нужно несколько контейнеров, которые <em>должны работать вместе на одной машине</em>: основное приложение + sidecar для логирования/мониторинга. Kubernetes управляет Pod'ом как единицей — если нужно перенести, переносит сразу всё.</p>
+
+    <h3>Структура манифеста Pod'а</h3>
+<pre><span class="yaml-key">apiVersion</span>: <span class="yaml-val">v1</span>          <span class="comment"># версия API для базовых объектов (Pod, Service)</span>
+<span class="yaml-key">kind</span>: <span class="yaml-val">Pod</span>              <span class="comment"># тип ресурса</span>
+<span class="yaml-key">metadata</span>:
+  <span class="yaml-key">name</span>: <span class="yaml-val">hello-app</span>       <span class="comment"># уникальное имя в namespace</span>
+  <span class="yaml-key">labels</span>:               <span class="comment"># метки — ключ к связям между ресурсами</span>
+    <span class="yaml-key">app</span>: <span class="yaml-val">hello-app</span>
+    <span class="yaml-key">version</span>: <span class="yaml-val">v1</span>
+<span class="yaml-key">spec</span>:
+  <span class="yaml-key">containers</span>:
+    - <span class="yaml-key">name</span>: <span class="yaml-val">app</span>           <span class="comment"># имя контейнера внутри Pod'а</span>
+      <span class="yaml-key">image</span>: <span class="yaml-val">nginx:1.27</span>   <span class="comment"># образ: название:тег</span>
+      <span class="yaml-key">ports</span>:
+        - <span class="yaml-key">containerPort</span>: <span class="yaml-val">80</span>   <span class="comment"># документация, не открывает порт!</span></pre>
+
+    <div class="callout warn">
+      <div class="callout-title">⚠️ containerPort — это документация, не правило брандмауэра</div>
+      В отличие от Docker'овского <code>-p 80:80</code>, поле <code>containerPort</code> в K8s не открывает порт. Это только метаданные для людей и инструментов. Порт доступен внутри Pod'а независимо от этого поля. Для реального доступа — нужен Service.
+    </div>
+
+    <h3>Labels — клей всей системы</h3>
+    <p>Labels — это произвольные ключ-значение метки на ресурсах. Они <em>не влияют</em> на поведение Pod'а, но через них связываются все ресурсы K8s.</p>
+<pre><span class="comment"># Deployment находит "свои" Pod'ы по labels</span>
+<span class="yaml-key">selector</span>:
+  <span class="yaml-key">matchLabels</span>:
+    <span class="yaml-key">app</span>: <span class="yaml-val">hello-app</span>   <span class="comment"># ← должно совпадать с labels у Pod'а</span>
+
+<span class="comment"># Service находит "свои" Pod'ы тоже по labels</span>
+<span class="yaml-key">spec</span>:
+  <span class="yaml-key">selector</span>:
+    <span class="yaml-key">app</span>: <span class="yaml-val">hello-app</span>   <span class="comment"># ← то же значение</span></pre>
+
+    <div class="callout story">
+      <div class="callout-title">📖 История из практики — час жизни из-за опечатки</div>
+      Потратил час на дебаг «почему Service не видит Pod'ы». У Deployment был label <code>app: catalog-service</code> (с дефисом), а у Service selector — <code>app: catalog_service</code> (с подчёркиванием). Service ищет Pod'ы по точному совпадению labels. Одна буква — нет трафика. Всегда проверяй <code>kubectl get endpoints &lt;service-name&gt;</code> — если пусто, labels не совпадают.
+    </div>
+
+    <h3>Основные команды для работы с Pod'ами</h3>
+<pre><span class="comment"># Создать Pod из файла</span>
+kubectl apply -f pod.yaml
+
+<span class="comment"># Список Pod'ов</span>
+kubectl get pods
+kubectl get pods -o wide   <span class="comment"># + показывает IP и узел</span>
+
+<span class="comment"># Подробная информация (Events — твой лучший друг при дебаге)</span>
+kubectl describe pod hello-app
+
+<span class="comment"># Логи</span>
+kubectl logs hello-app
+kubectl logs -f hello-app              <span class="comment"># follow (как tail -f)</span>
+kubectl logs hello-app --previous      <span class="comment"># логи упавшего контейнера!</span>
+
+<span class="comment"># Зайти внутрь Pod'а</span>
+kubectl exec -it hello-app -- bash
+kubectl exec -it hello-app -- sh       <span class="comment"># если bash нет (Alpine-образы)</span>
+
+<span class="comment"># Проброс порта (для быстрой проверки без Service)</span>
+kubectl port-forward pod/hello-app 8080:80
+<span class="comment"># → теперь localhost:8080 на твоей машине → порт 80 Pod'а</span>
+
+<span class="comment"># Удалить Pod</span>
+kubectl delete pod hello-app
+kubectl delete -f pod.yaml</pre>
+
+    <h3>Pod — не для production</h3>
+    <p>Pod'ы эфемерны. Если Pod упал — никто его не перезапустит. Если узел вышел из строя — Pod потерян навсегда. Поэтому <strong>напрямую Pod'ы почти никогда не создают</strong>. Для этого есть Deployment (следующий урок).</p>
+    <p>Прямое создание Pod'а используется для:</p>
+    <ul>
+      <li>Обучения (как сейчас)</li>
+      <li>Одноразовых задач (лучше использовать Job)</li>
+      <li>Отладки (запустить временный Pod с curl/nslookup)</li>
+    </ul>
+
+    <h3>Namespace — твоя комната в общежитии</h3>
+    <p>В большой компании один кластер делят между командами. Namespace — логическое разделение. Это как папки на диске.</p>
+<pre><span class="comment"># Посмотреть все namespace'ы</span>
+kubectl get namespaces
+
+<span class="comment"># Создать namespace</span>
+kubectl create namespace tracker
+
+<span class="comment"># Или через YAML (рекомендуется — хранится в Git)</span></pre>
+<pre><span class="yaml-key">apiVersion</span>: <span class="yaml-val">v1</span>
+<span class="yaml-key">kind</span>: <span class="yaml-val">Namespace</span>
+<span class="yaml-key">metadata</span>:
+  <span class="yaml-key">name</span>: <span class="yaml-val">tracker</span></pre>
+
+<pre><span class="comment"># Установить namespace по умолчанию (не писать -n каждый раз)</span>
+kubectl config set-context --current --namespace=tracker
+
+<span class="comment"># Проверить текущий namespace</span>
+kubectl config view --minify | grep namespace</pre>
+
+    <div class="callout warn">
+      <div class="callout-title">⚠️ История: случайный delete в чужом namespace</div>
+      Разработчик на второй неделе работы не переключил namespace и выполнил <code>kubectl delete deployment payment-service</code>. Не там. Ничего страшного не произошло, но Deployment пришлось пересоздавать. Теперь у нас правило: перед любой мутирующей операцией — <code>kubectl config current-context</code> и проверка текущего namespace.
+    </div>
+
+    <div class="summary">
+      <h3>📌 Резюме урока — запомни навсегда</h3>
+      <ul>
+        <li>Pod = 1 или несколько контейнеров, которые живут вместе. В 95% случаев — один контейнер.</li>
+        <li><strong>Labels</strong> — клей K8s. Deployment и Service связываются через них. Несовпадение labels = сервис не видит Pod'ы.</li>
+        <li><code>containerPort</code> в YAML — это документация, не правило брандмауэра. Сам по себе ничего не открывает.</li>
+        <li>Прямое создание Pod'а — только для обучения/отладки. В production — только через Deployment.</li>
+        <li>Сразу настрой свой namespace и сделай его дефолтным: <code>kubectl config set-context --current --namespace=...</code></li>
+        <li>Перед опасными командами (<code>delete</code>, <code>apply</code>) — всегда проверяй текущий namespace и контекст.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LESSON 5 ===== -->
+<div class="lesson" id="l5">
+  <div class="lesson-header">
+    <div class="num">Урок 5</div>
+    <h2>Deployment, ReplicaSet и жизненный цикл</h2>
+  </div>
+  <div class="lesson-body">
+
+    <p>Deployment — главный способ запускать приложения в K8s. Он управляет ReplicaSet, который управляет Pod'ами. Тебе не нужно трогать ReplicaSet напрямую — это внутренний механизм Deployment'а.</p>
+
+    <h3>Полный манифест Deployment</h3>
+<pre><span class="yaml-key">apiVersion</span>: <span class="yaml-val">apps/v1</span>     <span class="comment"># для Deployment — apps/v1, не просто v1</span>
+<span class="yaml-key">kind</span>: <span class="yaml-val">Deployment</span>
+<span class="yaml-key">metadata</span>:
+  <span class="yaml-key">name</span>: <span class="yaml-val">order-service</span>
+  <span class="yaml-key">namespace</span>: <span class="yaml-val">tracker</span>
+<span class="yaml-key">spec</span>:
+  <span class="yaml-key">replicas</span>: <span class="yaml-val">3</span>           <span class="comment"># сколько Pod'ов должно работать</span>
+
+  <span class="yaml-key">selector</span>:
+    <span class="yaml-key">matchLabels</span>:
+      <span class="yaml-key">app</span>: <span class="yaml-val">order-service</span> <span class="comment"># по этой метке Deployment находит свои Pod'ы</span>
+
+  <span class="yaml-key">strategy</span>:
+    <span class="yaml-key">type</span>: <span class="yaml-val">RollingUpdate</span>   <span class="comment"># обновление без даунтайма</span>
+    <span class="yaml-key">rollingUpdate</span>:
+      <span class="yaml-key">maxUnavailable</span>: <span class="yaml-val">1</span>    <span class="comment"># максимум 1 Pod может быть недоступен</span>
+      <span class="yaml-key">maxSurge</span>: <span class="yaml-val">1</span>          <span class="comment"># максимум 1 дополнительный Pod сверх replicas</span>
+
+  <span class="yaml-key">template</span>:               <span class="comment"># шаблон Pod'а — всё как в kind: Pod</span>
+    <span class="yaml-key">metadata</span>:
+      <span class="yaml-key">labels</span>:
+        <span class="yaml-key">app</span>: <span class="yaml-val">order-service</span>  <span class="comment"># ДОЛЖНО совпадать с selector.matchLabels!</span>
+    <span class="yaml-key">spec</span>:
+      <span class="yaml-key">containers</span>:
+        - <span class="yaml-key">name</span>: <span class="yaml-val">app</span>
+          <span class="yaml-key">image</span>: <span class="yaml-val">myregistry/order-service:1.0</span>
+          <span class="yaml-key">ports</span>:
+            - <span class="yaml-key">containerPort</span>: <span class="yaml-val">8080</span>
+          <span class="yaml-key">resources</span>:           <span class="comment"># ОБЯЗАТЕЛЬНО! Без этого Pod может убить узел</span>
+            <span class="yaml-key">requests</span>:
+              <span class="yaml-key">memory</span>: <span class="yaml-val">"256Mi"</span>
+              <span class="yaml-key">cpu</span>: <span class="yaml-val">"100m"</span>
+            <span class="yaml-key">limits</span>:
+              <span class="yaml-key">memory</span>: <span class="yaml-val">"512Mi"</span>
+              <span class="yaml-key">cpu</span>: <span class="yaml-val">"500m"</span></pre>
+
+    <h3>Почему strategy: RollingUpdate, а не Recreate?</h3>
+    <p><strong>RollingUpdate</strong> (по умолчанию) — убивает Pod'ы по одному, создавая новые. Всегда работает N Pod'ов. Нулевой даунтайм.</p>
+    <p><strong>Recreate</strong> — убивает все старые Pod'ы, потом создаёт новые. Будет даунтайм, но: иногда нельзя запускать две версии одновременно (например, Liquibase миграция, которую нельзя применить дважды).</p>
+
+    <h3>Rolling Update в деталях</h3>
+<pre><span class="comment"># Обновляем образ</span>
+kubectl set image deployment/order-service app=myregistry/order-service:2.0
+
+<span class="comment"># Наблюдаем в реальном времени</span>
+kubectl rollout status deployment/order-service
+<span class="comment"># Waiting for deployment "order-service" rollout to finish: 1 out of 3 new replicas have been updated...</span>
+<span class="comment"># Waiting for deployment "order-service" rollout to finish: 2 out of 3 new replicas have been updated...</span>
+<span class="comment"># deployment "order-service" successfully rolled out</span></pre>
+
+    <p>При RollingUpdate с <code>maxUnavailable: 1</code> и <code>replicas: 3</code>:</p>
+    <ol>
+      <li>Создаёт 1 новый Pod v2. Итого: 3 старых + 1 новый = 4 (maxSurge: 1 разрешает).</li>
+      <li>Ждёт пока новый Pod станет Ready.</li>
+      <li>Убивает 1 старый Pod. Итого: 2 старых + 1 новый = 3.</li>
+      <li>Повторяет до полного обновления.</li>
+    </ol>
+
+    <h3>Откат — самая важная команда</h3>
+<pre><span class="comment"># Откат к предыдущей версии — ЗАПОМНИ ЭТУ КОМАНДУ</span>
+kubectl rollout undo deployment/order-service
+
+<span class="comment"># История деплоев</span>
+kubectl rollout history deployment/order-service
+<span class="comment"># REVISION  CHANGE-CAUSE</span>
+<span class="comment"># 1         <none></span>
+<span class="comment"># 2         image: order-service:2.0</span>
+
+<span class="comment"># Откат к конкретной версии</span>
+kubectl rollout undo deployment/order-service --to-revision=1
+
+<span class="comment"># Добавить аннотацию (чтобы видеть в истории что деплоилось)</span>
+kubectl annotate deployment/order-service kubernetes.io/change-cause="v2.0 — добавили кэширование"</pre>
+
+    <div class="callout warn">
+      <div class="callout-title">⚠️ Правило тех-лида №1: откатывай сначала, разбирайся потом</div>
+      Пятница, 18:00, задеплоили «маленький фикс». Через 5 минут алерт — error rate 30%. Разработчик начал копаться в логах. Прошло 15 минут — бизнес теряет деньги. Пришёл тимлид: «Откати. Сейчас.» Один <code>rollout undo</code> — за 30 секунд всё работает. Разбирались в понедельник. Правило: <strong>сначала откат, потом расследование</strong>.
+    </div>
+
+    <h3>Масштабирование</h3>
+<pre><span class="comment"># Ручное масштабирование (быстрый фикс)</span>
+kubectl scale deployment/order-service --replicas=5
+
+<span class="comment"># Автомасштабирование по CPU (HPA)</span>
+kubectl autoscale deployment/order-service \
+  --cpu-percent=70 \
+  --min=3 \
+  --max=10
+
+<span class="comment"># Статус HPA</span>
+kubectl get hpa order-service</pre>
+
+    <p><strong>HPA (Horizontal Pod Autoscaler)</strong> следит за метриками и автоматически изменяет replicas. Если CPU > 70% — добавляет Pod'ы (до max=10). Если < 70% и Pod'ов много — убирает (до min=3). Для работы нужен Metrics Server: <code>minikube addons enable metrics-server</code>.</p>
+
+    <div class="summary">
+      <h3>📌 Резюме урока — запомни навсегда</h3>
+      <ul>
+        <li><code>kubectl rollout undo deployment/&lt;name&gt;</code> — откат к предыдущей версии. <strong>Учи наизусть.</strong></li>
+        <li><strong>RollingUpdate</strong> — нулевой даунтайм. <strong>Recreate</strong> — простой, но нужен когда нельзя запускать две версии одновременно.</li>
+        <li>Labels в <code>selector.matchLabels</code> ДОЛЖНЫ точно совпадать с labels в <code>template.metadata.labels</code>. Опечатка = Pod'ы не управляются Deployment'ом.</li>
+        <li><code>resources</code> (requests/limits) — ОБЯЗАТЕЛЬНОЕ поле. Без него Pod может сожрать всю память узла.</li>
+        <li>Правило: <strong>откат сначала, расследование потом</strong>. Каждая секунда с багом на production — реальные деньги.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LESSON 6 ===== -->
+<div class="lesson" id="l6">
+  <div class="lesson-header">
+    <div class="num">Урок 6</div>
+    <h2>Service и сетевая модель</h2>
+  </div>
+  <div class="lesson-body">
+
+    <p>Pod'ы эфемерны — при каждом перезапуске они получают новый IP. Использовать IP Pod'а напрямую нельзя. Service — стабильная точка доступа к набору Pod'ов.</p>
+
+    <h3>Как Service находит Pod'ы</h3>
+    <p>Service находит Pod'ы по <strong>label selector</strong>. Kubernetes создаёт объект <strong>Endpoints</strong> — список IP:port живых Pod'ов. kube-proxy на каждом узле настраивает сетевые правила (iptables/ipvs) для маршрутизации трафика.</p>
+<pre><span class="comment"># Посмотреть endpoints — КЛЮЧЕВАЯ команда при дебаге</span>
+kubectl get endpoints order-service
+<span class="comment"># NAME            ENDPOINTS                                         AGE</span>
+<span class="comment"># order-service   10.244.0.5:8080,10.244.1.3:8080,10.244.0.9:8080  5m</span>
+
+<span class="comment"># Если ENDPOINTS пустые — labels не совпадают!</span>
+<span class="comment"># NAME            ENDPOINTS   AGE</span>
+<span class="comment"># order-service   <none>      5m  ← Labels в Service и Deployment не совпадают</span></pre>
+
+    <h3>Три уровня доступа — три типа Service</h3>
+
+    <h4>1. ClusterIP (по умолчанию) — только внутри кластера</h4>
+<pre><span class="yaml-key">apiVersion</span>: <span class="yaml-val">v1</span>
+<span class="yaml-key">kind</span>: <span class="yaml-val">Service</span>
+<span class="yaml-key">metadata</span>:
+  <span class="yaml-key">name</span>: <span class="yaml-val">order-svc</span>         <span class="comment"># это DNS-имя! order-svc:8080 работает из любого Pod'а</span>
+<span class="yaml-key">spec</span>:
+  <span class="yaml-key">type</span>: <span class="yaml-val">ClusterIP</span>          <span class="comment"># можно не писать — дефолт</span>
+  <span class="yaml-key">selector</span>:
+    <span class="yaml-key">app</span>: <span class="yaml-val">order-service</span>     <span class="comment"># находит Pod'ы с этим label</span>
+  <span class="yaml-key">ports</span>:
+    - <span class="yaml-key">port</span>: <span class="yaml-val">8080</span>            <span class="comment"># порт SERVICE'а (по нему обращаются клиенты)</span>
+      <span class="yaml-key">targetPort</span>: <span class="yaml-val">8080</span>      <span class="comment"># порт КОНТЕЙНЕРА (на нём слушает приложение)</span></pre>
+
+    <p>Kubernetes автоматически назначит ClusterIP (например, 10.96.0.15) и создаст DNS-запись: <code>order-svc → 10.96.0.15</code>.</p>
+    <p>Из другого Pod'а: <code>http://order-svc:8080/api/orders</code> — работает. С твоего ноутбука — не работает. 10.96.x.x существуют только внутри кластера.</p>
+    <p><strong>Когда использовать:</strong> для всего что не должно быть доступно извне — БД, внутренние сервисы.</p>
+
+    <h4>2. NodePort — доступ с хоста по IP узла</h4>
+<pre><span class="yaml-key">spec</span>:
+  <span class="yaml-key">type</span>: <span class="yaml-val">NodePort</span>
+  <span class="yaml-key">ports</span>:
+    - <span class="yaml-key">port</span>: <span class="yaml-val">8080</span>
+      <span class="yaml-key">targetPort</span>: <span class="yaml-val">8080</span>
+      <span class="yaml-key">nodePort</span>: <span class="yaml-val">30080</span>   <span class="comment"># можно не указывать — K8s назначит из диапазона 30000-32767</span></pre>
+<pre><span class="comment"># Доступ через minikube</span>
+minikube service order-svc --url
+<span class="comment"># http://192.168.49.2:30080   ← IP minikube + nodePort</span></pre>
+
+    <p><strong>Когда использовать:</strong> для разработки с minikube. В production неудобно — порты в диапазоне 30000-32767, нужно знать IP узла.</p>
+
+    <h4>3. LoadBalancer — внешний IP от облака</h4>
+<pre><span class="yaml-key">spec</span>:
+  <span class="yaml-key">type</span>: <span class="yaml-val">LoadBalancer</span>
+  <span class="yaml-key">ports</span>:
+    - <span class="yaml-key">port</span>: <span class="yaml-val">80</span>              <span class="comment"># порт для внешних клиентов</span>
+      <span class="yaml-key">targetPort</span>: <span class="yaml-val">8080</span>      <span class="comment"># порт контейнера</span></pre>
+
+    <p>В AWS/GCP/Azure: K8s просит облако создать балансировщик и выдать внешний IP (EXTERNAL-IP). Дорого: каждый LoadBalancer Service = отдельный балансировщик = $15+/мес.</p>
+    <p>В minikube EXTERNAL-IP будет <code>&lt;pending&gt;</code> — облака нет. Используй <code>minikube service &lt;name&gt; --url</code>.</p>
+    <p><strong>В production</strong>: один LoadBalancer на Ingress Controller (следующий урок), а не на каждый сервис.</p>
+
+    <h3>DNS между сервисами</h3>
+<pre><span class="comment"># В том же namespace: просто имя Service'а</span>
+jdbc:postgresql://postgres-svc:5432/tracker
+
+<span class="comment"># Из другого namespace: имя.namespace</span>
+http://order-svc.orders-team:8080
+
+<span class="comment"># Полный FQDN (Fully Qualified Domain Name)</span>
+http://order-svc.orders-team.svc.cluster.local:8080</pre>
+
+    <h3>Port-forward — отладка без Service</h3>
+<pre><span class="comment"># Пробросить порт с ноутбука в Service</span>
+kubectl port-forward service/postgres-svc 5432:5432
+<span class="comment"># Теперь localhost:5432 → PostgreSQL внутри кластера</span>
+<span class="comment"># Удобно для разработки и дебага</span>
+
+<span class="comment"># Или прямо в Pod</span>
+kubectl port-forward pod/order-svc-abc12 8080:8080</pre>
+
+    <div class="summary">
+      <h3>📌 Резюме урока — запомни навсегда</h3>
+      <ul>
+        <li>Service = стабильный DNS + балансировка нагрузки. Никогда не используй IP Pod'а напрямую.</li>
+        <li><strong>ClusterIP</strong> — внутри кластера. <strong>NodePort</strong> — для разработки. <strong>LoadBalancer</strong> — только в production в облаке.</li>
+        <li>Если трафик не идёт — проверяй <code>kubectl get endpoints &lt;service&gt;</code>. Пустой endpoints = labels не совпадают.</li>
+        <li>В production — один LoadBalancer на Ingress Controller. Не делать LoadBalancer на каждый сервис.</li>
+        <li><code>kubectl port-forward</code> — незаменим при отладке. Работает для любого типа Service.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LESSON 7 ===== -->
+<div class="lesson" id="l7">
+  <div class="lesson-header">
+    <div class="num">Урок 7</div>
+    <h2>Ingress — единая точка входа</h2>
+  </div>
+  <div class="lesson-body">
+
+    <p>Проблема: 10 сервисов × LoadBalancer = 10 внешних IP × $15/мес = $150/мес + клиент знает 10 адресов + 10 SSL сертификатов. Ingress решает это: один внешний IP, маршрутизация по путям.</p>
+
+    <h3>Схема работы</h3>
+<pre>
+Интернет
+    │  https://myapp.com
+    ▼
+LoadBalancer (один! — $15/мес)
+    │
+    ▼
+Ingress Controller (Pod с nginx внутри кластера)
+    │
+    ├── /api/orders  → order-svc:8080   (ClusterIP — бесплатно)
+    ├── /api/catalog → catalog-svc:8080  (ClusterIP — бесплатно)
+    └── /api/auth    → auth-svc:8080     (ClusterIP — бесплатно)
+</pre>
+
+    <p><strong>Ingress Controller</strong> — это Pod с nginx, который K8s умеет перенастраивать через Ingress-ресурсы. Ты пишешь правила маршрутизации, Ingress Controller читает их и обновляет nginx.conf.</p>
+
+    <h3>Установка Ingress Controller</h3>
+<pre><span class="comment"># В minikube (самый простой способ)</span>
+minikube addons enable ingress
+
+<span class="comment"># Проверяем (Pod ingress-nginx-controller должен быть Running)</span>
+kubectl get pods -n ingress-nginx</pre>
+
+    <h3>Манифест Ingress (актуально для K8s 1.35)</h3>
+<pre><span class="yaml-key">apiVersion</span>: <span class="yaml-val">networking.k8s.io/v1</span>
+<span class="yaml-key">kind</span>: <span class="yaml-val">Ingress</span>
+<span class="yaml-key">metadata</span>:
+  <span class="yaml-key">name</span>: <span class="yaml-val">app-ingress</span>
+  <span class="yaml-key">annotations</span>:
+    <span class="comment"># Куда перенаправлять путь (/ = не переписывать)</span>
+    <span class="yaml-key">nginx.ingress.kubernetes.io/rewrite-target</span>: <span class="yaml-val">/</span>
+<span class="yaml-key">spec</span>:
+  <span class="yaml-key">ingressClassName</span>: <span class="yaml-val">nginx</span>   <span class="comment"># ← ПРАВИЛЬНЫЙ способ с K8s 1.18+</span>
+  <span class="yaml-key">rules</span>:
+    - <span class="yaml-key">host</span>: <span class="yaml-val">myapp.com</span>
+      <span class="yaml-key">http</span>:
+        <span class="yaml-key">paths</span>:
+          - <span class="yaml-key">path</span>: <span class="yaml-val">/api/orders</span>
+            <span class="yaml-key">pathType</span>: <span class="yaml-val">Prefix</span>
+            <span class="yaml-key">backend</span>:
+              <span class="yaml-key">service</span>:
+                <span class="yaml-key">name</span>: <span class="yaml-val">order-svc</span>
+                <span class="yaml-key">port</span>:
+                  <span class="yaml-key">number</span>: <span class="yaml-val">8080</span>
+          - <span class="yaml-key">path</span>: <span class="yaml-val">/api/catalog</span>
+            <span class="yaml-key">pathType</span>: <span class="yaml-val">Prefix</span>
+            <span class="yaml-key">backend</span>:
+              <span class="yaml-key">service</span>:
+                <span class="yaml-key">name</span>: <span class="yaml-val">catalog-svc</span>
+                <span class="yaml-key">port</span>:
+                  <span class="yaml-key">number</span>: <span class="yaml-val">8080</span></pre>
+
+    <div class="callout warn">
+      <div class="callout-title">⚠️ DEPRECATED: kubernetes.io/ingress.class annotation</div>
+      <p>Старый способ (до K8s 1.18): <code>annotations: kubernetes.io/ingress.class: "nginx"</code> — официально устарел и будет удалён в будущих версиях. Используй поле <code>spec.ingressClassName: nginx</code> (показано выше). Если видишь аннотацию в старых tutorial'ах — знай что это устарело.</p>
+    </div>
+
+    <h3>Локальная разработка с Ingress</h3>
+<pre><span class="comment"># Получить IP Ingress Controller'а</span>
+kubectl get ingress app-ingress
+<span class="comment"># NAME          CLASS   HOSTS      ADDRESS         PORTS   AGE</span>
+<span class="comment"># app-ingress   nginx   myapp.com  192.168.49.2    80      5m</span>
+
+<span class="comment"># В /etc/hosts (или C:\Windows\System32\drivers\etc\hosts):</span>
+192.168.49.2  myapp.com
+
+<span class="comment"># Теперь работает:</span>
+curl http://myapp.com/api/orders</pre>
+
+    <h3>TLS (HTTPS) в Ingress</h3>
+<pre><span class="yaml-key">spec</span>:
+  <span class="yaml-key">tls</span>:
+    - <span class="yaml-key">hosts</span>:
+        - <span class="yaml-val">myapp.com</span>
+      <span class="yaml-key">secretName</span>: <span class="yaml-val">myapp-tls</span>   <span class="comment"># Secret с TLS сертификатом</span>
+  <span class="yaml-key">rules</span>:
+    <span class="comment"># ...</span></pre>
+
+    <h3>Упоминание: Gateway API</h3>
+    <p>В K8s 1.31+ появился <strong>Gateway API</strong> — официальный преемник Ingress. Более мощный: поддержка TCP/UDP, разделение ответственности (Platform owner vs Application developer). В 2026 году Ingress всё ещё доминирует на практике, но новые проекты стоит смотреть в сторону Gateway API.</p>
+
+    <div class="summary">
+      <h3>📌 Резюме урока — запомни навсегда</h3>
+      <ul>
+        <li>Ingress = один внешний IP + nginx + правила маршрутизации. Экономит деньги на LoadBalancer'ах.</li>
+        <li><strong>Устаревшее</strong>: <code>annotations: kubernetes.io/ingress.class</code>. <strong>Правильно</strong>: <code>spec.ingressClassName: nginx</code>.</li>
+        <li>Ingress Controller — это Pod с nginx в namespace <code>ingress-nginx</code>. В minikube: <code>minikube addons enable ingress</code>.</li>
+        <li>В production: ClusterIP для всех внутренних сервисов + один Ingress → один LoadBalancer. Не делай LoadBalancer на каждый сервис.</li>
+        <li>Gateway API — будущее маршрутизации в K8s. Следи за ним.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LESSON 8 ===== -->
+<div class="lesson" id="l8">
+  <div class="lesson-header">
+    <div class="num">Урок 8</div>
+    <h2>ConfigMap и Secret</h2>
+  </div>
+  <div class="lesson-body">
+
+    <p>Конфигурация не должна быть в образе. Пароли не должны быть в Git. Это два абсолютных правила. ConfigMap и Secret — инструменты для их выполнения.</p>
+
+    <h3>ConfigMap — неконфиденциальная конфигурация</h3>
+<pre><span class="yaml-key">apiVersion</span>: <span class="yaml-val">v1</span>
+<span class="yaml-key">kind</span>: <span class="yaml-val">ConfigMap</span>
+<span class="yaml-key">metadata</span>:
+  <span class="yaml-key">name</span>: <span class="yaml-val">order-service-config</span>
+<span class="yaml-key">data</span>:
+  <span class="yaml-key">SPRING_DATASOURCE_URL</span>: <span class="yaml-val">"jdbc:postgresql://postgres-svc:5432/orders"</span>
+  <span class="yaml-key">SPRING_PROFILES_ACTIVE</span>: <span class="yaml-val">"production"</span>
+  <span class="yaml-key">LOG_LEVEL</span>: <span class="yaml-val">"info"</span>
+  <span class="yaml-key">ORDER_PROCESSING_TIMEOUT</span>: <span class="yaml-val">"30s"</span></pre>
+
+    <h3>Secret — конфиденциальные данные</h3>
+<pre><span class="yaml-key">apiVersion</span>: <span class="yaml-val">v1</span>
+<span class="yaml-key">kind</span>: <span class="yaml-val">Secret</span>
+<span class="yaml-key">metadata</span>:
+  <span class="yaml-key">name</span>: <span class="yaml-val">order-db-secret</span>
+<span class="yaml-key">type</span>: <span class="yaml-val">Opaque</span>
+<span class="yaml-key">stringData</span>:              <span class="comment"># ← используй stringData, не data!</span>
+  <span class="yaml-key">SPRING_DATASOURCE_USERNAME</span>: <span class="yaml-val">"order_user"</span>
+  <span class="yaml-key">SPRING_DATASOURCE_PASSWORD</span>: <span class="yaml-val">"MyS3cretP@ss"</span></pre>
+
+    <div class="callout tip">
+      <div class="callout-title">💡 stringData vs data — почему stringData лучше</div>
+      <p>Поле <code>data</code> требует значения в base64: <code>cG9zdGdyZXM=</code> (это «postgres»). Легко ошибиться при кодировании. <code>stringData</code> принимает обычный текст — K8s сам кодирует при сохранении. Используй <code>stringData</code> для читаемости.</p>
+      <p><strong>Важно</strong>: base64 — это НЕ шифрование. Любой с доступом к кластеру может декодировать: <code>echo "cG9zdGdyZXM=" | base64 -d</code> → <code>postgres</code>. Secret в K8s не для шифрования — он для разграничения доступа через RBAC.</p>
+    </div>
+
+    <h3>Подключение к Deployment</h3>
+<pre><span class="yaml-key">spec</span>:
+  <span class="yaml-key">containers</span>:
+    - <span class="yaml-key">name</span>: <span class="yaml-val">app</span>
+      <span class="yaml-key">envFrom</span>:              <span class="comment"># все ключи ConfigMap → переменные окружения</span>
+        - <span class="yaml-key">configMapRef</span>:
+            <span class="yaml-key">name</span>: <span class="yaml-val">order-service-config</span>
+        - <span class="yaml-key">secretRef</span>:          <span class="comment"># все ключи Secret → переменные окружения</span>
+            <span class="yaml-key">name</span>: <span class="yaml-val">order-db-secret</span></pre>
+
+    <div class="callout warn">
+      <div class="callout-title">⚠️ Критически важно: изменение ConfigMap не перезапускает Pod'ы</div>
+      <p>Ты обновил ConfigMap → Pod'ы НЕ перезапустятся автоматически. Они прочитали переменные окружения при старте. Нужен rolling restart:</p>
+      <pre style="margin:8px 0">kubectl rollout restart deployment/order-service</pre>
+    </div>
+
+    <h3>Как проверить что переменные передались</h3>
+<pre><span class="comment"># Зайти в Pod и проверить переменные окружения</span>
+kubectl exec -it order-service-abc12 -- env | grep SPRING
+<span class="comment"># SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-svc:5432/orders</span>
+<span class="comment"># SPRING_DATASOURCE_USERNAME=order_user</span>
+<span class="comment"># SPRING_DATASOURCE_PASSWORD=MyS3cretP@ss</span>
+
+<span class="comment"># Через describe — покажет ссылки, НО НЕ значения Secret'а</span>
+kubectl describe pod order-service-abc12 | grep -A 30 Environment</pre>
+
+    <h3>Secrets в production: не хватает K8s Secret</h3>
+    <p>K8s Secret имеет ограничения: секреты хранятся в etcd (base64), их нельзя ротировать автоматически. В production используют:</p>
+    <ul>
+      <li><strong>External Secrets Operator</strong> + HashiCorp Vault / AWS Secrets Manager / Google Secret Manager — секреты хранятся вне кластера, ESO синхронизирует.</li>
+      <li><strong>Sealed Secrets</strong> (Bitnami) — зашифрованные секреты, которые можно хранить в Git.</li>
+    </ul>
+    <p>На уровне джуниора: знай что проблема существует. Решение будет приходить с опытом.</p>
+
+    <div class="callout warn">
+      <div class="callout-title">⚠️ Никогда не коммить Secret в Git</div>
+      Даже в base64. Даже во внутренний репозиторий. Секреты должны создаваться через CI/CD из переменных окружения GitLab/GitHub или через интеграцию с Vault. Это проверяемо на code review.
+    </div>
+
+    <div class="summary">
+      <h3>📌 Резюме урока — запомни навсегда</h3>
+      <ul>
+        <li><strong>ConfigMap</strong> — неконфиденциальная конфигурация. <strong>Secret</strong> — пароли, токены, ключи.</li>
+        <li>Используй <code>stringData</code> в Secret, не <code>data</code> (чище и не нужно кодировать вручную).</li>
+        <li>base64 — это НЕ шифрование. Secret защищает через RBAC, не через криптографию.</li>
+        <li>После изменения ConfigMap — <code>kubectl rollout restart deployment/&lt;name&gt;</code>. Сам не перезапустится.</li>
+        <li>Никогда не коммить секреты в Git. Production — External Secrets Operator или Sealed Secrets.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LESSON 9 ===== -->
+<div class="lesson" id="l9">
+  <div class="lesson-header">
+    <div class="num">Урок 9</div>
+    <h2>Persistent Volumes — данные, которые выживают</h2>
+  </div>
+  <div class="lesson-body">
+
+    <p>Контейнер — это эфемерная среда. Всё что записал внутрь контейнера — исчезнет при его перезапуске. Для PostgreSQL, файлов, кэша — нужно постоянное хранилище.</p>
+
+    <h3>Трёхуровневая модель</h3>
+<pre>
+  PVC (PersistentVolumeClaim)
+  ↑ «Мне нужен диск 5Gi с RWO доступом»
+  │ Ты пишешь это
+  │
+  │ K8s привязывает (bound)
+  ↓
+  PV (PersistentVolume)
+  ↑ Реальный ресурс: диск AWS EBS, GCE Persistent Disk, NFS, hostPath...
+  │ Создаётся динамически через StorageClass (или вручную админом)
+  │
+  ↓
+  Физическое хранилище (SSD, HDD, сетевое)
+</pre>
+
+    <p>Главное что нужно понять: <strong>ты создаёшь PVC — заявку на хранилище. K8s сам находит или создаёт реальный диск (PV)</strong>. В облаке это делается автоматически через StorageClass. В minikube тоже работает из коробки.</p>
+
+    <h3>Пример: PostgreSQL с постоянным хранилищем</h3>
+<pre><span class="comment"># 1. PVC — заявка на диск</span>
+<span class="yaml-key">apiVersion</span>: <span class="yaml-val">v1</span>
+<span class="yaml-key">kind</span>: <span class="yaml-val">PersistentVolumeClaim</span>
+<span class="yaml-key">metadata</span>:
+  <span class="yaml-key">name</span>: <span class="yaml-val">postgres-pvc</span>
+<span class="yaml-key">spec</span>:
+  <span class="yaml-key">accessModes</span>:
+    - <span class="yaml-val">ReadWriteOnce</span>         <span class="comment"># один узел читает+пишет (для БД)</span>
+  <span class="yaml-key">resources</span>:
+    <span class="yaml-key">requests</span>:
+      <span class="yaml-key">storage</span>: <span class="yaml-val">5Gi</span>
+---
+<span class="comment"># 2. Deployment PostgreSQL</span>
+<span class="yaml-key">apiVersion</span>: <span class="yaml-val">apps/v1</span>
+<span class="yaml-key">kind</span>: <span class="yaml-val">Deployment</span>
+<span class="yaml-key">metadata</span>:
+  <span class="yaml-key">name</span>: <span class="yaml-val">postgres</span>
+<span class="yaml-key">spec</span>:
+  <span class="yaml-key">replicas</span>: <span class="yaml-val">1</span>              <span class="comment"># для БД всегда 1! (не 3 — иначе разные экземпляры пишут в один диск)</span>
+  <span class="yaml-key">selector</span>:
+    <span class="yaml-key">matchLabels</span>:
+      <span class="yaml-key">app</span>: <span class="yaml-val">postgres</span>
+  <span class="yaml-key">template</span>:
+    <span class="yaml-key">metadata</span>:
+      <span class="yaml-key">labels</span>:
+        <span class="yaml-key">app</span>: <span class="yaml-val">postgres</span>
+    <span class="yaml-key">spec</span>:
+      <span class="yaml-key">containers</span>:
+        - <span class="yaml-key">name</span>: <span class="yaml-val">postgres</span>
+          <span class="yaml-key">image</span>: <span class="yaml-val">postgres:17</span>
+          <span class="yaml-key">env</span>:
+            - <span class="yaml-key">name</span>: <span class="yaml-val">PGDATA</span>
+              <span class="yaml-key">value</span>: <span class="yaml-val">/var/lib/postgresql/data/pgdata</span>  <span class="comment"># важно!</span>
+          <span class="yaml-key">envFrom</span>:
+            - <span class="yaml-key">secretRef</span>:
+                <span class="yaml-key">name</span>: <span class="yaml-val">postgres-secret</span>
+          <span class="yaml-key">readinessProbe</span>:
+            <span class="yaml-key">exec</span>:
+              <span class="yaml-key">command</span>: <span class="yaml-val">["pg_isready", "-U", "postgres"]</span>
+            <span class="yaml-key">initialDelaySeconds</span>: <span class="yaml-val">5</span>
+            <span class="yaml-key">periodSeconds</span>: <span class="yaml-val">5</span>
+          <span class="yaml-key">volumeMounts</span>:
+            - <span class="yaml-key">name</span>: <span class="yaml-val">data</span>
+              <span class="yaml-key">mountPath</span>: <span class="yaml-val">/var/lib/postgresql/data</span>
+          <span class="yaml-key">resources</span>:
+            <span class="yaml-key">requests</span>:
+              <span class="yaml-key">memory</span>: <span class="yaml-val">"256Mi"</span>
+              <span class="yaml-key">cpu</span>: <span class="yaml-val">"250m"</span>
+            <span class="yaml-key">limits</span>:
+              <span class="yaml-key">memory</span>: <span class="yaml-val">"512Mi"</span>
+              <span class="yaml-key">cpu</span>: <span class="yaml-val">"500m"</span>
+      <span class="yaml-key">volumes</span>:
+        - <span class="yaml-key">name</span>: <span class="yaml-val">data</span>
+          <span class="yaml-key">persistentVolumeClaim</span>:
+            <span class="yaml-key">claimName</span>: <span class="yaml-val">postgres-pvc</span>  <span class="comment"># подключаем наш PVC</span></pre>
+
+    <div class="callout tip">
+      <div class="callout-title">💡 Почему PGDATA нужно указывать явно?</div>
+      PostgreSQL по умолчанию инициализирует данные в <code>/var/lib/postgresql/data</code>. Но в этой директории монтируется том, и Kubernetes добавляет в неё служебную папку <code>lost+found</code>. PostgreSQL не стартует если директория не пустая. Решение: указать подпапку <code>/var/lib/postgresql/data/pgdata</code> — туда PostgreSQL будет писать данные, а <code>lost+found</code> останется в родительской директории.
+    </div>
+
+    <h3>Access Modes — режимы доступа</h3>
+    <table>
+      <tr><th>Режим</th><th>Сокращение</th><th>Описание</th><th>Когда</th></tr>
+      <tr><td>ReadWriteOnce</td><td>RWO</td><td>Один узел читает и пишет</td><td>БД, единственный Pod</td></tr>
+      <tr><td>ReadOnlyMany</td><td>ROX</td><td>Много узлов читают</td><td>Статика, конфиги</td></tr>
+      <tr><td>ReadWriteMany</td><td>RWX</td><td>Много узлов читают и пишут</td><td>NFS, shared storage</td></tr>
+    </table>
+
+    <h3>Проверка персистентности</h3>
+<pre><span class="comment"># Проверяем что PVC создан и привязан</span>
+kubectl get pvc
+<span class="comment"># NAME           STATUS   VOLUME         CAPACITY   ACCESS MODES</span>
+<span class="comment"># postgres-pvc   Bound    pvc-abc123     5Gi        RWO</span>
+
+<span class="comment"># Зайти в PostgreSQL и создать данные</span>
+kubectl exec -it $(kubectl get pod -l app=postgres -o name) \
+  -- psql -U postgres -c "CREATE TABLE test(id SERIAL, name TEXT); INSERT INTO test(name) VALUES ('hello');"
+
+<span class="comment"># Удалить Pod (Deployment создаст новый)</span>
+kubectl delete pod -l app=postgres
+
+<span class="comment"># Ждём нового Pod'а</span>
+kubectl get pods -w
+
+<span class="comment"># Данные на месте — PVC пережил пересоздание Pod'а!</span>
+kubectl exec -it $(kubectl get pod -l app=postgres -o name) \
+  -- psql -U postgres -c "SELECT * FROM test;"</pre>
+
+    <h3>StatefulSet: когда Deployment не подходит для БД</h3>
+    <p>Для production-баз данных лучше использовать <strong>StatefulSet</strong> вместо Deployment. Почему:</p>
+    <ul>
+      <li>Стабильные предсказуемые имена Pod'ов: <code>postgres-0</code>, <code>postgres-1</code></li>
+      <li>Каждый Pod получает собственный PVC (не общий)</li>
+      <li>Порядок запуска и остановки гарантирован</li>
+    </ul>
+    <p>Но в курсе мы используем Deployment для простоты — для одиночного PostgreSQL в обучении разница несущественна.</p>
+    <p><strong>На продакшене для Kafka, Elasticsearch, PostgreSQL кластера — обязательно StatefulSet или готовый Helm chart (например, Bitnami).</strong></p>
+
+    <div class="summary">
+      <h3>📌 Резюме урока — запомни навсегда</h3>
+      <ul>
+        <li>Без PV данные в контейнере исчезнут при перезапуске. Для БД — всегда PVC.</li>
+        <li>Ты создаёшь PVC (заявку), K8s через StorageClass динамически создаёт PV (реальный диск).</li>
+        <li>Для PostgreSQL: <code>replicas: 1</code> (не 3!), <code>accessModes: ReadWriteOnce</code>, <code>PGDATA</code> — явная подпапка.</li>
+        <li>PVC — не удаляется при удалении Pod'а. Данные живут. Но при <code>kubectl delete pvc</code> — удаляются навсегда.</li>
+        <li>Production БД = StatefulSet или Helm chart от Bitnami. Deployment — только для обучения.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LESSON 10 ===== -->
+<div class="lesson" id="l10">
+  <div class="lesson-header">
+    <div class="num">Урок 10</div>
+    <h2>Resources, Probes и стабильная работа</h2>
+  </div>
+  <div class="lesson-body">
+
+    <p>Вот где большинство джуниоров облажываются в первые месяцы. Resources и probes — это не «украшения» в манифесте, это разница между стабильным сервисом и непредсказуемым хаосом.</p>
+
+    <h3>Resources: requests и limits</h3>
+<pre><span class="yaml-key">resources</span>:
+  <span class="yaml-key">requests</span>:
+    <span class="yaml-key">memory</span>: <span class="yaml-val">"256Mi"</span>   <span class="comment"># гарантированный минимум — Scheduler использует для размещения</span>
+    <span class="yaml-key">cpu</span>: <span class="yaml-val">"100m"</span>      <span class="comment"># 100m = 0.1 ядра (1000m = 1 ядро)</span>
+  <span class="yaml-key">limits</span>:
+    <span class="yaml-key">memory</span>: <span class="yaml-val">"512Mi"</span>   <span class="comment"># максимум памяти. Превысил → OOMKilled (Pod убит)</span>
+    <span class="yaml-key">cpu</span>: <span class="yaml-val">"500m"</span>      <span class="comment"># максимум CPU. Превысил → throttling (замедлен, не убит)</span></pre>
+
+    <p><strong>requests</strong> — «мне нужно минимум столько». Scheduler ищет узел где есть столько свободного ресурса.<br>
+    <strong>limits</strong> — «больше этого нельзя». Память: Pod убит (OOMKilled). CPU: Pod замедлен (throttled).</p>
+
+    <h4>Типичные ошибки с resources</h4>
+
+    <div class="callout warn">
+      <div class="callout-title">❌ Ошибка 1: Не указывать resources вообще</div>
+      Pod может сожрать всю память узла. Один сервис с утечкой памяти роняет все Pod'ы на этом узле — включая чужие. В нормальных компаниях есть LimitRange, который не пустит Pod без resources. Всегда указывай.
+    </div>
+
+    <div class="callout warn">
+      <div class="callout-title">❌ Ошибка 2: Слишком маленький memory limit</div>
+      Spring Boot + Hibernate + connection pool + Spring Security ≈ 400–600 МБ. С limit 256Mi Pod будет постоянно OOMKilled. Смотри реальное потребление: <code>kubectl top pods -l app=order-service</code>. Возьми пик + 30% запаса.
+    </div>
+
+    <h4>Рекомендуемые значения для Spring Boot</h4>
+<pre><span class="yaml-key">resources</span>:
+  <span class="yaml-key">requests</span>:
+    <span class="yaml-key">memory</span>: <span class="yaml-val">"256Mi"</span>   <span class="comment"># реальное среднее потребление (смотри kubectl top)</span>
+    <span class="yaml-key">cpu</span>: <span class="yaml-val">"100m"</span>      <span class="comment"># в idle Spring Boot ест мало CPU</span>
+  <span class="yaml-key">limits</span>:
+    <span class="yaml-key">memory</span>: <span class="yaml-val">"512Mi"</span>   <span class="comment"># requests × 2 для памяти</span>
+    <span class="yaml-key">cpu</span>: <span class="yaml-val">"1000m"</span>     <span class="comment"># CPU можно ставить побольше — throttling не убьёт</span></pre>
+
+    <h3>Probes: три вида проверок</h3>
+
+    <h4>Правильная конфигурация для Spring Boot</h4>
+<pre><span class="yaml-key">startupProbe</span>:                <span class="comment"># NEW с K8s 1.20 — пока не пройдёт, liveness не проверяет</span>
+  <span class="yaml-key">httpGet</span>:
+    <span class="yaml-key">path</span>: <span class="yaml-val">/actuator/health</span>
+    <span class="yaml-key">port</span>: <span class="yaml-val">8080</span>
+  <span class="yaml-key">initialDelaySeconds</span>: <span class="yaml-val">10</span>
+  <span class="yaml-key">periodSeconds</span>: <span class="yaml-val">5</span>
+  <span class="yaml-key">failureThreshold</span>: <span class="yaml-val">30</span>    <span class="comment"># 30 × 5 = 150 сек на старт — достаточно для Spring Boot</span>
+
+<span class="yaml-key">readinessProbe</span>:              <span class="comment"># готов ли принимать трафик? Нет → Service не шлёт запросы</span>
+  <span class="yaml-key">httpGet</span>:
+    <span class="yaml-key">path</span>: <span class="yaml-val">/actuator/health/readiness</span>   <span class="comment"># Spring Boot 2.3+</span>
+    <span class="yaml-key">port</span>: <span class="yaml-val">8080</span>
+  <span class="yaml-key">periodSeconds</span>: <span class="yaml-val">10</span>
+  <span class="yaml-key">failureThreshold</span>: <span class="yaml-val">3</span>
+
+<span class="yaml-key">livenessProbe</span>:               <span class="comment"># жив ли? Нет → Pod убит и пересоздан</span>
+  <span class="yaml-key">httpGet</span>:
+    <span class="yaml-key">path</span>: <span class="yaml-val">/actuator/health/liveness</span>    <span class="comment"># Spring Boot 2.3+</span>
+    <span class="yaml-key">port</span>: <span class="yaml-val">8080</span>
+  <span class="yaml-key">periodSeconds</span>: <span class="yaml-val">30</span>
+  <span class="yaml-key">failureThreshold</span>: <span class="yaml-val">3</span></pre>
+
+    <h4>Разница между тремя probes — объясняю на пальцах</h4>
+
+    <div class="two-col">
+      <div class="block">
+        <div class="label">startupProbe</div>
+        <p><strong>«Приложение вообще стартовало?»</strong></p>
+        <p>Пока не прошла — liveness и readiness не проверяют. Для медленно стартующих приложений. Если провалилась N раз — Pod убит.</p>
+      </div>
+      <div class="block">
+        <div class="label">readinessProbe</div>
+        <p><strong>«Готово принимать трафик?»</strong></p>
+        <p>Если нет — Service не направляет запросы к этому Pod'у. Pod жив, просто не получает трафик. Загружает кэш? Перегружен? Не убивать — просто не слать.</p>
+      </div>
+    </div>
+    <div class="block" style="margin-top:16px">
+      <div class="label">livenessProbe</div>
+      <p><strong>«Жив ли вообще?»</strong></p>
+      <p>Если нет — Pod убит и пересоздан. Это крайняя мера. Для ситуаций deadlock или бесконечного зависания. Не настраивай слишком агрессивно.</p>
+    </div>
+
+    <div class="callout story">
+      <div class="callout-title">📖 История: CrashLoopBackOff из-за неправильных probes</div>
+      <p>На новом проекте видим: Pod переходит в CrashLoopBackOff через 30 секунд. Логи пустые — не успевает даже стартовать. Смотрим describe — Events:</p>
+      <pre>Warning  Unhealthy  5s  kubelet  Liveness probe failed: connection refused
+Normal   Killing    5s  kubelet  Container failed liveness probe, will be restarted</pre>
+      <p>Spring Boot стартует 45 секунд. livenessProbe с <code>initialDelaySeconds: 5</code> — через 15 секунд убивает. Бесконечный цикл: старт → probe убивает → старт → probe убивает. Решение: добавить startupProbe с failureThreshold: 30 и periodSeconds: 5 (150 секунд на старт).</p>
+    </div>
+
+    <h4>Включение readiness/liveness endpoints в Spring Boot</h4>
+<pre><span class="comment"># application.yml</span>
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    readinessstate:
+      enabled: true
+    livenessstate:
+      enabled: true</pre>
+
+    <p>Spring Boot 2.3+ создаёт отдельные эндпоинты: <code>/actuator/health/readiness</code> и <code>/actuator/health/liveness</code>. Используй их в probes вместо общего <code>/actuator/health</code> — они позволяют приложению самому сигнализировать о своём состоянии.</p>
+
+    <div class="summary">
+      <h3>📌 Резюме урока — запомни навсегда</h3>
+      <ul>
+        <li><strong>resources — обязательное поле</strong>. Без limits один Pod может уронить весь узел. Без requests Scheduler не знает куда ставить Pod.</li>
+        <li><code>1000m CPU = 1 ядро</code>. <code>100m = 10% ядра</code>. Память в MiB (Mi) или GiB (Gi).</li>
+        <li>Memory limit превышен → <strong>OOMKilled</strong> (Pod убит). CPU limit превышен → <strong>throttling</strong> (замедлен, жив).</li>
+        <li><strong>startupProbe</strong> — для медленного старта. <strong>readinessProbe</strong> — «не шли трафик». <strong>livenessProbe</strong> — «убей если завис».</li>
+        <li>livenessProbe не должна убивать Pod раньше чем он успел стартовать. Используй startupProbe + большой failureThreshold.</li>
+        <li>В Spring Boot 2.3+ используй <code>/actuator/health/readiness</code> и <code>/actuator/health/liveness</code> в probes.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LESSON 11 ===== -->
+<div class="lesson" id="l11">
+  <div class="lesson-header">
+    <div class="num">Урок 11</div>
+    <h2>Жизнь в production: дебаг, логи, откаты</h2>
+  </div>
+  <div class="lesson-body">
+
+    <p>Это самый практичный урок. Здесь я расскажу, что ты будешь делать каждый день на работе. Не теория — конкретные сценарии и алгоритмы действий.</p>
+
+    <h3>Сценарий 1: «Pod не стартует» — алгоритм дебага</h3>
+<pre><span class="comment"># Шаг 1: Смотришь статус</span>
+kubectl get pods
+<span class="comment"># NAME                     READY   STATUS             RESTARTS   AGE</span>
+<span class="comment"># order-svc-abc12          0/1     CrashLoopBackOff   5          3m</span>
+
+<span class="comment"># Шаг 2: Describe — секция Events внизу</span>
+kubectl describe pod order-svc-abc12
+<span class="comment"># Events скажут ЧТО делал K8s: ImagePullBackOff, OOMKilled, probe failed...</span>
+
+<span class="comment"># Шаг 3: Логи (КРИТИЧНО — логи упавшего контейнера!)</span>
+kubectl logs order-svc-abc12 --previous   <span class="comment"># ← --previous покажет последний запуск</span>
+<span class="comment"># Здесь увидишь НАСТОЯЩУЮ причину</span>
+
+<span class="comment"># Шаг 4: Если нужно зайти внутрь работающего Pod'а</span>
+kubectl exec -it order-svc-abc12 -- bash</pre>
+
+    <h4>Топ-5 причин CrashLoopBackOff</h4>
+    <table>
+      <tr><th>Симптом в describe</th><th>Причина</th><th>Решение</th></tr>
+      <tr><td><code>OOMKilled, Exit Code: 137</code></td><td>Превышен memory limit</td><td>Увеличь limits.memory</td></tr>
+      <tr><td><code>Liveness probe failed</code></td><td>Probe убивает раньше старта</td><td>Добавь startupProbe</td></tr>
+      <tr><td><code>ImagePullBackOff</code></td><td>Образ не найден или нет доступа в registry</td><td>Проверь имя образа и imagePullSecrets</td></tr>
+      <tr><td>В логах: Connection refused</td><td>БД недоступна</td><td>Проверь Service и Endpoints БД</td></tr>
+      <tr><td>В логах: Could not resolve placeholder</td><td>Переменная окружения не передана</td><td>Проверь ConfigMap/Secret в Deployment</td></tr>
+    </table>
+
+    <h3>Сценарий 2: Работа с логами</h3>
+<pre><span class="comment"># Базовые команды</span>
+kubectl logs order-svc-abc12                     <span class="comment"># логи конкретного Pod'а</span>
+kubectl logs -f order-svc-abc12                  <span class="comment"># follow (realtime)</span>
+kubectl logs order-svc-abc12 --previous          <span class="comment"># логи предыдущего запуска!</span>
+kubectl logs order-svc-abc12 --since=1h          <span class="comment"># только за последний час</span>
+kubectl logs order-svc-abc12 --tail=100          <span class="comment"># последние 100 строк</span>
+
+<span class="comment"># Логи всех реплик по label (когда Pod'ов несколько)</span>
+kubectl logs -l app=order-service --all-containers --prefix
+<span class="comment"># [pod/order-svc-abc12 app] INFO: Request received</span>
+<span class="comment"># [pod/order-svc-def34 app] INFO: Request received</span></pre>
+
+    <div class="callout tip">
+      <div class="callout-title">💡 Лайфхак: установи Stern</div>
+      <code>kubectl logs -l</code> не всегда удобен. Stern — отдельная утилита для агрегации логов из нескольких Pod'ов с цветовой разметкой:
+      <pre style="margin:8px 0">brew install stern   # macOS
+stern order-service  # логи всех Pod'ов с именем содержащим "order-service"
+stern . -n tracker   # все Pod'ы в namespace tracker</pre>
+    </div>
+
+    <h3>Сценарий 3: Сеть не работает</h3>
+<pre><span class="comment"># 1. Pod целевого сервиса существует?</span>
+kubectl get pods -l app=catalog-service
+
+<span class="comment"># 2. Service существует?</span>
+kubectl get svc catalog-service
+
+<span class="comment"># 3. Service видит Pod'ы? (endpoints пустые = labels не совпадают)</span>
+kubectl get endpoints catalog-service
+
+<span class="comment"># 4. Зайти в Pod и проверить DNS и HTTP</span>
+kubectl exec -it order-svc-abc12 -- sh -c \
+  "nslookup catalog-service && curl catalog-service:8080/actuator/health"</pre>
+
+    <div class="callout tip">
+      <div class="callout-title">💡 Ephemeral debug container (K8s 1.23+)</div>
+      Продакшн образы часто минимальны — нет curl, nslookup, даже bash. Запусти временный debug-контейнер рядом с Pod'ом:
+      <pre style="margin:8px 0">kubectl debug -it order-svc-abc12 \
+  --image=busybox:latest \
+  --target=app
+# Теперь внутри busybox в той же сети — есть curl, nslookup, wget</pre>
+    </div>
+
+    <h3>Сценарий 4: «Сервис тормозит»</h3>
+<pre><span class="comment"># Ресурсы Pod'ов (нужен metrics-server)</span>
+kubectl top pods -l app=order-service
+<span class="comment"># NAME                     CPU(cores)   MEMORY(bytes)</span>
+<span class="comment"># order-svc-abc12          450m         478Mi</span>
+<span class="comment"># order-svc-def34          380m         465Mi</span>
+<span class="comment"># order-svc-ghi56          920m         490Mi   ← упирается в CPU limit (1000m)</span>
+
+<span class="comment"># 920m CPU при limite 1000m → throttling. Pod замедлен искусственно</span>
+
+<span class="comment"># Проверить автомасштабирование</span>
+kubectl get hpa order-service
+kubectl describe hpa order-service
+
+<span class="comment"># Если нагрузка растёт — добавить реплики</span>
+kubectl scale deployment/order-service --replicas=5</pre>
+
+    <h3>Полный чеклист при инциденте на production</h3>
+<pre>
+1. ОТКАТИТЬ если что-то задеплоили незадолго до инцидента:
+   kubectl rollout undo deployment/order-service
+
+2. ДИАГНОСТИКА:
+   kubectl get pods -l app=order-service        ← статусы Pod'ов
+   kubectl describe pod &lt;name&gt;                 ← events, проблемы запуска
+   kubectl logs -l app=order-service --previous ← логи упавших контейнеров
+   kubectl top pods -l app=order-service        ← ресурсы
+
+3. СЕТЬ:
+   kubectl get endpoints order-service          ← Service видит Pod'ы?
+   kubectl exec -it &lt;pod&gt; -- curl &lt;dep-svc&gt;:8080/health
+
+4. КОНФИГ:
+   kubectl exec -it &lt;pod&gt; -- env | grep SPRING   ← переменные на месте?
+</pre>
+
+    <h3>k9s — терминальный UI (обязательный инструмент)</h3>
+<pre>brew install k9s   # macOS
+# или скачать бинарник: https://k9scli.io
+k9s</pre>
+    <p>k9s — терминальный графический интерфейс для K8s. Навигация стрелками, логи, describe, exec — всё в одном окне. После нескольких часов работы не захочешь возвращаться к голому kubectl.</p>
+
+    <div class="summary">
+      <h3>📌 Резюме урока — запомни навсегда</h3>
+      <ul>
+        <li><strong>Алгоритм дебага:</strong> <code>get pods</code> → <code>describe pod</code> (Events!) → <code>logs --previous</code> → <code>exec</code>.</li>
+        <li><code>--previous</code> в logs — критически важен. Показывает логи упавшего контейнера, а не текущего.</li>
+        <li>Пустые <code>endpoints</code> = labels Service и Deployment не совпадают.</li>
+        <li>Ephemeral debug containers (<code>kubectl debug</code>) — для отладки когда в образе нет curl/bash.</li>
+        <li>Установи <strong>Stern</strong> (агрегация логов) и <strong>k9s</strong> (терминальный UI) — они сэкономят часы.</li>
+        <li>При инциденте: <strong>сначала rollout undo</strong>, потом диагностика.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LESSON 12 ===== -->
+<div class="lesson" id="l12">
+  <div class="lesson-header">
+    <div class="num">Урок 12</div>
+    <h2>Helm — пакетный менеджер для Kubernetes</h2>
+  </div>
+  <div class="lesson-body">
+
+    <p>Для одного приложения — 5–10 YAML файлов. Для dev/staging/prod — разные значения в каждом. Копировать и редактировать вручную — рутинно и опасно. Helm решает это.</p>
+
+    <h3>Зачем Helm</h3>
+    <ul>
+      <li><strong>Шаблонизация</strong> — один набор YAML с переменными. <code>replicas: {{ .Values.replicaCount }}</code></li>
+      <li><strong>Разные среды</strong> — <code>helm install app ./chart -f values-prod.yaml</code></li>
+      <li><strong>Готовые чарты</strong> — установить PostgreSQL, Redis, Kafka одной командой</li>
+      <li><strong>Версионирование</strong> — история деплоев, rollback</li>
+    </ul>
+
+    <h3>Использование готовых чартов</h3>
+<pre><span class="comment"># Добавляем репозиторий Bitnami (огромная коллекция проверенных чартов)</span>
+helm repo add bitnami https://charts.bitnami.com/bitnami
+helm repo update
+
+<span class="comment"># Поиск чарта</span>
+helm search repo postgresql
+
+<span class="comment"># Установка PostgreSQL одной командой</span>
+helm install my-postgres bitnami/postgresql \
+  --set auth.postgresPassword=password \
+  --set auth.database=tracker \
+  --set primary.persistence.size=5Gi \
+  --set primary.resources.requests.memory=256Mi
+
+<span class="comment"># Готово! PVC, Deployment, Service, Secret — всё создано автоматически</span>
+kubectl get pods
+kubectl get svc</pre>
+
+    <h3>Управление релизами</h3>
+<pre><span class="comment"># Список установленных релизов</span>
+helm list
+
+<span class="comment"># Обновление (изменить параметр)</span>
+helm upgrade my-postgres bitnami/postgresql \
+  --set auth.postgresPassword=newpass
+
+<span class="comment"># Откат к предыдущей версии чарта</span>
+helm rollback my-postgres 1
+
+<span class="comment"># Удаление</span>
+helm uninstall my-postgres</pre>
+
+    <h3>Создание своего чарта</h3>
+<pre>helm create my-app</pre>
+<pre>my-app/
+├── Chart.yaml       <span class="comment"># метаданные: имя, версия</span>
+├── values.yaml      <span class="comment"># значения по умолчанию</span>
+└── templates/       <span class="comment"># шаблоны K8s манифестов</span>
+    ├── deployment.yaml
+    ├── service.yaml
+    ├── ingress.yaml
+    └── _helpers.tpl <span class="comment"># вспомогательные функции</span></pre>
+
+    <h4>Пример values.yaml</h4>
+<pre><span class="yaml-key">replicaCount</span>: <span class="yaml-val">3</span>
+
+<span class="yaml-key">image</span>:
+  <span class="yaml-key">repository</span>: <span class="yaml-val">myregistry/order-service</span>
+  <span class="yaml-key">tag</span>: <span class="yaml-val">"1.0.0"</span>
+  <span class="yaml-key">pullPolicy</span>: <span class="yaml-val">IfNotPresent</span>
+
+<span class="yaml-key">service</span>:
+  <span class="yaml-key">type</span>: <span class="yaml-val">ClusterIP</span>
+  <span class="yaml-key">port</span>: <span class="yaml-val">8080</span>
+
+<span class="yaml-key">resources</span>:
+  <span class="yaml-key">requests</span>:
+    <span class="yaml-key">memory</span>: <span class="yaml-val">"256Mi"</span>
+    <span class="yaml-key">cpu</span>: <span class="yaml-val">"100m"</span>
+  <span class="yaml-key">limits</span>:
+    <span class="yaml-key">memory</span>: <span class="yaml-val">"512Mi"</span>
+    <span class="yaml-key">cpu</span>: <span class="yaml-val">"1000m"</span>
+
+<span class="yaml-key">config</span>:
+  <span class="yaml-key">springProfile</span>: <span class="yaml-val">production</span>
+  <span class="yaml-key">datasourceUrl</span>: <span class="yaml-val">jdbc:postgresql://postgres-svc:5432/orders</span></pre>
+
+    <h4>Использование в шаблоне</h4>
+<pre><span class="comment"># templates/deployment.yaml</span>
+<span class="yaml-key">spec</span>:
+  <span class="yaml-key">replicas</span>: <span class="string">{{ .Values.replicaCount }}</span>
+  <span class="yaml-key">template</span>:
+    <span class="yaml-key">spec</span>:
+      <span class="yaml-key">containers</span>:
+        - <span class="yaml-key">image</span>: <span class="string">"{{ .Values.image.repository }}:{{ .Values.image.tag }}"</span>
+          <span class="yaml-key">env</span>:
+            - <span class="yaml-key">name</span>: <span class="yaml-val">SPRING_PROFILES_ACTIVE</span>
+              <span class="yaml-key">value</span>: <span class="string">{{ .Values.config.springProfile | quote }}</span></pre>
+
+    <h4>Установка, dry-run, разные среды</h4>
+<pre><span class="comment"># Превью — что будет создано (без применения)</span>
+helm template my-app ./my-app
+
+<span class="comment"># Dry-run — проверить валидность + серверную схему</span>
+helm install my-app ./my-app --dry-run
+
+<span class="comment"># Установка</span>
+helm install my-app ./my-app
+
+<span class="comment"># Разные значения для разных сред</span>
+helm install order-service ./my-app -f values-staging.yaml
+helm install order-service ./my-app -f values-prod.yaml
+
+<span class="comment"># Или переопределение конкретного значения</span>
+helm upgrade order-service ./my-app --set image.tag=2.0.0 --reuse-values</pre>
+
+    <div class="callout tip">
+      <div class="callout-title">💡 Главное правило при использовании Helm</div>
+      <strong>Если используешь Helm — ВСЕ ресурсы деплой только через Helm</strong>. Не мешай <code>kubectl apply</code> и Helm на одних ресурсах — Helm потеряет track изменений и начнёт выдавать ошибки при upgrade. По аналогии с Liquibase: начал использовать — используй только его.
+    </div>
+
+    <div class="summary">
+      <h3>📌 Резюме урока — запомни навсегда</h3>
+      <ul>
+        <li>Helm = пакетный менеджер для K8s. Chart = пакет с шаблонами. Release = конкретная установка чарта.</li>
+        <li>Bitnami репозиторий — готовые production-ready чарты для PostgreSQL, Redis, Kafka и 100+ других сервисов.</li>
+        <li>Если используешь Helm — НЕ смешивай с прямым <code>kubectl apply</code> на те же ресурсы.</li>
+        <li><code>helm template</code> — посмотреть итоговые YAML. <code>helm install --dry-run</code> — проверить без деплоя.</li>
+        <li>Для разных сред — разные <code>values-*.yaml</code> файлы. Один чарт, разные конфигурации.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LESSON 13 ===== -->
+<div class="lesson" id="l13">
+  <div class="lesson-header">
+    <div class="num">Урок 13</div>
+    <h2>CI/CD Pipeline и GitOps</h2>
+  </div>
+  <div class="lesson-body">
+
+    <p>В production ты не делаешь <code>kubectl apply</code> руками. Это делает CI/CD система. Но ты должен понимать что там происходит, уметь дебажить pipeline и при необходимости запустить деплой руками на staging.</p>
+
+    <h3>Общий принцип GitOps</h3>
+    <p><strong>GitOps</strong> — подход, при котором Git является единственным источником правды о состоянии инфраструктуры. Изменение кода или конфигурации → push в Git → pipeline подхватывает → деплой.</p>
+<pre>
+Разработчик push в Git
+         │
+         ▼
+CI (GitLab CI / GitHub Actions)
+  ├── Тесты
+  ├── docker build + docker push → registry
+  └── Деплой в K8s:
+      ├── kubectl set image deployment/...
+      └── kubectl rollout status (ожидание)
+         │
+         ▼ если rollout status провалился (Pod'ы не стартовали за N сек)
+         │
+    Pipeline FAILED — разработчик видит ошибку и фиксит
+         │
+         ▼ если всё OK
+    Merge Request → production (ручная кнопка)
+</pre>
+
+    <h3>GitLab CI — реальный pipeline</h3>
+<pre><span class="comment"># .gitlab-ci.yml</span>
+<span class="yaml-key">stages</span>:
+  - <span class="yaml-val">test</span>
+  - <span class="yaml-val">build</span>
+  - <span class="yaml-val">deploy-staging</span>
+  - <span class="yaml-val">deploy-production</span>
+
+<span class="yaml-key">variables</span>:
+  <span class="yaml-key">IMAGE</span>: <span class="yaml-val">${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}</span>
+
+<span class="yaml-key">test</span>:
+  <span class="yaml-key">stage</span>: <span class="yaml-val">test</span>
+  <span class="yaml-key">script</span>:
+    - <span class="yaml-val">./gradlew test</span>
+
+<span class="yaml-key">build</span>:
+  <span class="yaml-key">stage</span>: <span class="yaml-val">build</span>
+  <span class="yaml-key">script</span>:
+    - <span class="yaml-val">docker build -t $IMAGE .</span>
+    - <span class="yaml-val">docker push $IMAGE</span>
+
+<span class="yaml-key">deploy-staging</span>:
+  <span class="yaml-key">stage</span>: <span class="yaml-val">deploy-staging</span>
+  <span class="yaml-key">script</span>:
+    - <span class="comment"># Обновить образ</span>
+    - <span class="yaml-val">kubectl set image deployment/order-service app=$IMAGE -n staging</span>
+    - <span class="comment"># Ждать завершения деплоя (если Pod'ы не стартуют — pipeline упадёт)</span>
+    - <span class="yaml-val">kubectl rollout status deployment/order-service -n staging --timeout=300s</span>
+
+<span class="yaml-key">deploy-production</span>:
+  <span class="yaml-key">stage</span>: <span class="yaml-val">deploy-production</span>
+  <span class="yaml-key">script</span>:
+    - <span class="yaml-val">kubectl set image deployment/order-service app=$IMAGE -n orders-team</span>
+    - <span class="yaml-val">kubectl rollout status deployment/order-service -n orders-team --timeout=300s</span>
+  <span class="yaml-key">when</span>: <span class="yaml-val">manual</span>    <span class="comment"># production — только кнопкой. Никаких автодеплоев!</span>
+  <span class="yaml-key">environment</span>:
+    <span class="yaml-key">name</span>: <span class="yaml-val">production</span></pre>
+
+    <h3>Организация k8s/ директории в репозитории</h3>
+    <p>Держи все манифесты в папке <code>k8s/</code> в корне проекта. Нумерация файлов гарантирует порядок применения:</p>
+<pre>
+project/
+├── src/
+├── Dockerfile
+├── compose.yaml           ← для локальной разработки
+└── k8s/
+    ├── 00-namespace.yaml      ← сначала namespace
+    ├── 01-secrets.yaml        ← потом секреты
+    ├── 02-configmap.yaml      ← конфигурация
+    ├── 10-postgres.yaml       ← БД (PVC + Deployment + Service)
+    ├── 20-app.yaml            ← приложение (Deployment + Service)
+    └── 30-ingress.yaml        ← маршрутизация (в конце)
+</pre>
+<pre><span class="comment"># Деплой всего одной командой (файлы применяются в алфавитном порядке)</span>
+kubectl apply -f k8s/
+
+<span class="comment"># Обновить только приложение</span>
+kubectl apply -f k8s/20-app.yaml
+
+<span class="comment"># Удалить всё</span>
+kubectl delete -f k8s/</pre>
+
+    <h3>Работа с несколькими кластерами</h3>
+<pre><span class="comment"># Посмотреть все контексты</span>
+kubectl config get-contexts
+<span class="comment"># CURRENT   NAME               CLUSTER            AUTHINFO</span>
+<span class="comment"># *         minikube           minikube           minikube</span>
+<span class="comment">#           staging-cluster    staging-cluster    staging-admin</span>
+<span class="comment">#           production-eks     production         prod-admin</span>
+
+<span class="comment"># Переключиться на staging</span>
+kubectl config use-context staging-cluster
+
+<span class="comment"># ВСЕГДА проверяй контекст перед опасными операциями!</span>
+kubectl config current-context</pre>
+
+    <div class="callout story">
+      <div class="callout-title">📖 История: kubectl в неправильном контексте</div>
+      Разработчик хотел удалить тестовый Deployment на staging. Не проверил контекст. Был переключён на production. Выполнил <code>kubectl delete deployment payment-service</code>. Сервис лежал 4 минуты, пока не пересоздали через CI/CD. Теперь правило в команде: <strong>перед любым delete, apply — проверяй контекст</strong>. Даже если уверен.
+    </div>
+
+    <h3>Helm в CI/CD</h3>
+<pre><span class="comment"># В pipeline с Helm — один upgrade управляет всем</span>
+<span class="yaml-key">deploy-staging</span>:
+  <span class="yaml-key">script</span>:
+    - <span class="yaml-val">helm upgrade --install order-service ./chart
+        --set image.tag=${CI_COMMIT_SHA}
+        --set replicaCount=2
+        -n staging
+        --wait                  <span class="comment"># аналог kubectl rollout status</span>
+        --timeout 300s</span></pre>
+
+    <div class="callout tip">
+      <div class="callout-title">💡 Чеклист перед деплоем на production</div>
+      <ul style="margin:8px 0">
+        <li>☐ Протестировал на staging?</li>
+        <li>☐ <code>kubectl config current-context</code> — правильный кластер?</li>
+        <li>☐ Мониторинг открыт (Grafana/DataDog)?</li>
+        <li>☐ Знаешь как откатить (<code>kubectl rollout undo</code> / <code>helm rollback</code>)?</li>
+        <li>☐ Есть ли change-cause аннотация для истории?</li>
+      </ul>
+    </div>
+
+    <div class="summary">
+      <h3>📌 Резюме урока — запомни навсегда</h3>
+      <ul>
+        <li><strong>GitOps</strong>: Git — единственный источник правды. Изменения через push, не через ручной <code>kubectl apply</code> на production.</li>
+        <li><code>kubectl rollout status --timeout=300s</code> в pipeline — обязательно. Это гарантирует что pipeline упадёт если деплой не прошёл.</li>
+        <li>Production деплой — всегда <code>when: manual</code>. Автодеплой на prod = рецепт катастрофы.</li>
+        <li>Файлы в <code>k8s/</code> нумеруй. <code>kubectl apply -f k8s/</code> применяет в алфавитном порядке → порядок зависимостей соблюдён.</li>
+        <li>Перед любой операцией — <code>kubectl config current-context</code>. Особенно перед <code>delete</code>.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LESSON 14 ===== -->
+<div class="lesson" id="l14">
+  <div class="lesson-header" style="background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%);">
+    <div class="num">Дополнительный урок</div>
+    <h2>k3s — Kubernetes на реальном VPS</h2>
+  </div>
+  <div class="lesson-body">
+
+    <p>minikube создан для ноутбука разработчика. Когда у тебя есть реальный сервер — VPS на Hetzner, DigitalOcean, Timeweb — minikube на нём это лишняя нагрузка и неудобство. k3s решает эту проблему.</p>
+
+    <h3>Что такое k3s и почему он, а не «обычный» K8s</h3>
+    <p>k3s — это certified Kubernetes дистрибутив от Rancher (SUSE). Слово «certified» важно: он прошёл официальную сертификацию CNCF, API полностью совместим. Всё что работает на EKS или GKE — работает на k3s без изменений.</p>
+    <p>Что выбросили из «большого» K8s:</p>
+    <ul>
+      <li>Встроенные облачные провайдеры (AWS, GCP, Azure) — на VPS они не нужны</li>
+      <li>Alpha-фичи и legacy API</li>
+      <li>etcd заменён на <strong>SQLite</strong> по умолчанию (для одного узла достаточно, меньше RAM)</li>
+    </ul>
+    <p>Всё это упаковано в <strong>один бинарник ~70 МБ</strong>. Установка — одна команда.</p>
+
+    <div class="two-col">
+      <div class="block">
+        <div class="label">minikube</div>
+        <ul>
+          <li>Для локальной разработки</li>
+          <li>~1.5 GB RAM overhead</li>
+          <li>Запускается вручную (<code>minikube start</code>)</li>
+          <li>Данные теряются при <code>minikube delete</code></li>
+          <li>Не для production</li>
+        </ul>
+      </div>
+      <div class="block">
+        <div class="label">k3s</div>
+        <ul>
+          <li>Для реальных серверов и edge</li>
+          <li>~512 MB RAM overhead</li>
+          <li>Запускается как systemd-сервис</li>
+          <li>Работает после перезагрузки сервера</li>
+          <li>Используется в production (IoT, edge, small clusters)</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Требования к серверу</h3>
+    <table>
+      <tr><th>Конфигурация</th><th>Что влезет</th><th>Пример на Hetzner</th></tr>
+      <tr><td>2 GB RAM / 1 CPU</td><td>k3s + 1–2 лёгких сервиса (без БД)</td><td>CX11 ~3.5€/мес</td></tr>
+      <tr><td>4 GB RAM / 2 CPU</td><td>k3s + Spring Boot + PostgreSQL</td><td>CX22 ~5€/мес</td></tr>
+      <tr><td>8 GB RAM / 4 CPU</td><td>k3s + несколько сервисов + мониторинг</td><td>CX32 ~9€/мес</td></tr>
+    </table>
+
+    <h3>Установка</h3>
+<pre><span class="comment"># Одна команда — и K8s готов</span>
+curl -sfL https://get.k3s.io | sh -
+
+<span class="comment"># Проверяем что сервис запущен</span>
+sudo systemctl status k3s
+
+<span class="comment"># Проверяем узел</span>
+sudo kubectl get nodes
+<span class="comment"># NAME        STATUS   ROLES                  AGE   VERSION</span>
+<span class="comment"># my-server   Ready    control-plane,master   1m    v1.35.x+k3s1</span></pre>
+
+    <div class="callout tip">
+      <div class="callout-title">💡 Почему в версии k3s написано v1.35.x+k3s1?</div>
+      Это стандартная версия K8s (1.35.x) с патчами k3s (k3s1). API полностью совместим. Когда выходит новая версия K8s — k3s обновляется в течение нескольких дней.
+    </div>
+
+    <h3>Настройка kubectl без sudo</h3>
+    <p>По умолчанию kubeconfig k3s лежит в <code>/etc/rancher/k3s/k3s.yaml</code> и доступен только root. Скопируй его чтобы работать без sudo:</p>
+<pre><span class="comment"># Создаём директорию и копируем конфиг</span>
+mkdir -p ~/.kube
+sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config
+sudo chown $USER:$USER ~/.kube/config
+
+<span class="comment"># Теперь без sudo</span>
+kubectl get nodes
+kubectl cluster-info</pre>
+
+    <h3>Управление k3s через systemd</h3>
+    <p>k3s — это не <code>minikube start/stop</code>. Это системный сервис. Управляется через systemctl:</p>
+<pre><span class="comment"># Статус</span>
+sudo systemctl status k3s
+
+<span class="comment"># Остановить (кластер выключится, сервер продолжит работать)</span>
+sudo systemctl stop k3s
+
+<span class="comment"># Запустить</span>
+sudo systemctl start k3s
+
+<span class="comment"># Перезапустить (например после изменения конфигурации)</span>
+sudo systemctl restart k3s
+
+<span class="comment"># Посмотреть логи k3s</span>
+sudo journalctl -u k3s -f</pre>
+
+    <div class="callout tip">
+      <div class="callout-title">💡 Автозапуск после перезагрузки сервера</div>
+      При установке через скрипт k3s автоматически добавляется в автозапуск (<code>systemctl enable k3s</code>). Перезагрузил сервер — k3s запустился сам, Pod'ы поднялись. Не нужно каждый раз делать <code>minikube start</code>.
+    </div>
+
+    <h3>Встроенный Ingress в k3s</h3>
+    <p>k3s поставляется с <strong>Traefik</strong> в качестве Ingress Controller — из коробки, без дополнительной установки. Не нужно делать <code>minikube addons enable ingress</code>.</p>
+<pre><span class="comment"># Traefik уже запущен в namespace kube-system</span>
+kubectl get pods -n kube-system
+<span class="comment"># NAME                                      READY   STATUS</span>
+<span class="comment"># traefik-xxxx                              1/1     Running</span>
+<span class="comment"># coredns-xxxx                              1/1     Running</span>
+<span class="comment"># local-path-provisioner-xxxx               1/1     Running</span></pre>
+
+    <div class="callout warn">
+      <div class="callout-title">⚠️ Traefik vs nginx-ingress — разные IngressClass</div>
+      <p>В курсе мы использовали <code>ingressClassName: nginx</code>. В k3s по умолчанию стоит Traefik, поэтому нужно <code>ingressClassName: traefik</code>. Либо установить nginx-ingress через Helm и использовать его:</p>
+<pre>helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
+helm install nginx-ingress ingress-nginx/ingress-nginx</pre>
+      <p>Тогда можно оставить <code>ingressClassName: nginx</code> как в уроках.</p>
+    </div>
+
+    <h3>Встроенный StorageClass</h3>
+    <p>k3s поставляется с <strong>local-path-provisioner</strong> — автоматически создаёт PV на локальном диске сервера. PVC работают из коробки, как в minikube:</p>
+<pre><span class="comment"># Посмотреть доступные StorageClass</span>
+kubectl get storageclass
+<span class="comment"># NAME                   PROVISIONER             RECLAIMPOLICY</span>
+<span class="comment"># local-path (default)   rancher.io/local-path   Delete</span>
+
+<span class="comment"># PVC работает без изменений — k3s сам создаст директорию на диске</span></pre>
+
+    <h3>Деплой Spring Boot приложения на k3s</h3>
+    <p>Главное отличие от minikube: образы нельзя загрузить через <code>minikube image load</code>. Нужен реальный container registry.</p>
+
+    <h4>Вариант А: Docker Hub (бесплатно, публично)</h4>
+<pre><span class="comment"># На локальной машине</span>
+docker build -t ВАШ_ЛОГИН/order-service:1.0 .
+docker push ВАШ_ЛОГИН/order-service:1.0
+
+<span class="comment"># В deployment.yaml — просто указываешь публичный образ</span></pre>
+<pre><span class="yaml-key">image</span>: <span class="yaml-val">ВАШ_ЛОГИН/order-service:1.0</span>
+<span class="yaml-key">imagePullPolicy</span>: <span class="yaml-val">Always</span>    <span class="comment"># всегда тянуть свежий с Hub</span></pre>
+
+    <h4>Вариант Б: GitHub Container Registry (бесплатно, приватно)</h4>
+<pre><span class="comment"># Логин (нужен Personal Access Token с правами write:packages)</span>
+echo $GITHUB_TOKEN | docker login ghcr.io -u ВАШ_GITHUB_ЛОГИН --password-stdin
+
+<span class="comment"># Сборка и пуш</span>
+docker build -t ghcr.io/ВАШ_ЛОГИН/order-service:1.0 .
+docker push ghcr.io/ВАШ_ЛОГИН/order-service:1.0
+
+<span class="comment"># Секрет для доступа к приватному registry</span>
+kubectl create secret docker-registry ghcr-secret \
+  --docker-server=ghcr.io \
+  --docker-username=ВАШ_ЛОГИН \
+  --docker-password=ВАШ_GITHUB_TOKEN</pre>
+<pre><span class="comment"># В deployment.yaml</span>
+<span class="yaml-key">spec</span>:
+  <span class="yaml-key">imagePullSecrets</span>:
+    - <span class="yaml-key">name</span>: <span class="yaml-val">ghcr-secret</span>
+  <span class="yaml-key">containers</span>:
+    - <span class="yaml-key">image</span>: <span class="yaml-val">ghcr.io/ВАШ_ЛОГИН/order-service:1.0</span></pre>
+
+    <h3>Открытие портов: NodePort на реальном сервере</h3>
+    <p>На minikube для NodePort нужен <code>minikube service --url</code>. На реальном сервере всё проще — IP сервера уже внешний:</p>
+<pre><span class="comment"># Service с NodePort</span></pre>
+<pre><span class="yaml-key">spec</span>:
+  <span class="yaml-key">type</span>: <span class="yaml-val">NodePort</span>
+  <span class="yaml-key">ports</span>:
+    - <span class="yaml-key">port</span>: <span class="yaml-val">8080</span>
+      <span class="yaml-key">targetPort</span>: <span class="yaml-val">8080</span>
+      <span class="yaml-key">nodePort</span>: <span class="yaml-val">30080</span></pre>
+<pre><span class="comment"># Доступ: ВНЕШНИЙ_IP_СЕРВЕРА:30080</span>
+curl http://1.2.3.4:30080/actuator/health
+
+<span class="comment"># Убедись что порт открыт в firewall Hetzner (в панели управления)</span></pre>
+
+    <div class="callout warn">
+      <div class="callout-title">⚠️ Firewall на Hetzner</div>
+      По умолчанию Hetzner не блокирует порты, но если ты настроил Firewall в панели — добавь правило для нужного порта (например 30080/TCP). Без этого curl будет висеть.
+    </div>
+
+    <h3>Удаление k3s</h3>
+<pre><span class="comment"># k3s поставляет скрипт для полной очистки</span>
+/usr/local/bin/k3s-uninstall.sh
+
+<span class="comment"># Он удалит: бинарник, systemd сервис, все данные кластера</span>
+<span class="comment"># После этого сервер чистый</span></pre>
+
+    <h3>k3s vs minikube — итог</h3>
+    <table>
+      <tr><th>Ситуация</th><th>Что использовать</th></tr>
+      <tr><td>Учёба на ноутбуке</td><td>minikube</td></tr>
+      <tr><td>VPS / выделенный сервер</td><td>k3s</td></tr>
+      <tr><td>Нужен GUI dashboard удобный</td><td>minikube dashboard</td></tr>
+      <tr><td>Production edge/IoT</td><td>k3s</td></tr>
+      <tr><td>CI/CD окружение</td><td>k3s или kind</td></tr>
+      <tr><td>Большой production кластер</td><td>EKS / GKE / AKS</td></tr>
+    </table>
+
+    <div class="callout tip">
+      <div class="callout-title">💡 Лайфхак: kubeconfig для удалённого управления</div>
+      Можно управлять k3s на сервере с локального ноутбука. Скопируй kubeconfig с сервера и замени <code>127.0.0.1</code> на внешний IP:
+<pre style="margin:8px 0"><span class="comment"># На сервере</span>
+sudo cat /etc/rancher/k3s/k3s.yaml
+
+<span class="comment"># Скопируй содержимое, замени в нём:</span>
+<span class="comment"># server: https://127.0.0.1:6443</span>
+<span class="comment"># → server: https://ВНЕШНИЙ_IP_СЕРВЕРА:6443</span>
+
+<span class="comment"># Сохрани как ~/.kube/config на ноутбуке</span>
+<span class="comment"># Теперь kubectl get pods работает прямо с ноутбука к серверному k3s</span>
+
+<span class="comment"># Не забудь открыть порт 6443 в Hetzner Firewall!</span></pre>
+    </div>
+
+    <div class="summary">
+      <h3>📌 Резюме урока — запомни навсегда</h3>
+      <ul>
+        <li>k3s = полноценный certified Kubernetes, просто лёгкий. API 1:1 совместим. Все YAML-манифесты работают без изменений.</li>
+        <li>Управление — через <code>systemctl start/stop/restart k3s</code>, не через <code>minikube start</code>.</li>
+        <li>После копирования kubeconfig (<code>~/.kube/config</code>) — работаешь обычным kubectl без sudo.</li>
+        <li>Ingress из коробки — Traefik (<code>ingressClassName: traefik</code>). Хочешь nginx — поставь через Helm.</li>
+        <li>Образы берутся из registry (Docker Hub, GHCR). <code>minikube image load</code> не работает.</li>
+        <li>NodePort доступен сразу по внешнему IP сервера. Проверь Hetzner Firewall.</li>
+        <li>Полное удаление: <code>/usr/local/bin/k3s-uninstall.sh</code></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL CHEATSHEET -->
+<div style="background:#1e1e2e;color:#cdd6f4;border-radius:16px;padding:32px;margin-top:24px">
+  <h2 style="color:#89b4fa;margin-bottom:20px;font-size:20px">🚀 Шпаргалка на стену — топ-30 команд</h2>
+  <pre style="background:transparent;padding:0;margin:0;font-size:13px;line-height:1.8">
+<span style="color:#7f849c"># БАЗОВЫЕ</span>
+kubectl get pods -o wide                         <span style="color:#7f849c"># статус + IP + узел</span>
+kubectl get all                                  <span style="color:#7f849c"># всё в namespace</span>
+kubectl describe pod &lt;name&gt;                      <span style="color:#7f849c"># Events — главное при дебаге</span>
+kubectl apply -f k8s/                            <span style="color:#7f849c"># применить все манифесты</span>
+kubectl delete -f k8s/                           <span style="color:#7f849c"># удалить всё</span>
+
+<span style="color:#7f849c"># ЛОГИ</span>
+kubectl logs -l app=&lt;name&gt; --prefix             <span style="color:#7f849c"># логи всех реплик</span>
+kubectl logs &lt;pod&gt; --previous                    <span style="color:#7f849c"># логи упавшего контейнера!</span>
+kubectl logs -f &lt;pod&gt; --since=1h                <span style="color:#7f849c"># follow за последний час</span>
+
+<span style="color:#7f849c"># ДЕПЛОЙ</span>
+kubectl rollout undo deployment/&lt;name&gt;           <span style="color:#7f849c"># ОТКАТ ← учи наизусть</span>
+kubectl rollout status deployment/&lt;name&gt;         <span style="color:#7f849c"># ждать завершения деплоя</span>
+kubectl rollout history deployment/&lt;name&gt;        <span style="color:#7f849c"># история</span>
+kubectl set image deployment/&lt;name&gt; app=img:tag  <span style="color:#7f849c"># обновить образ</span>
+kubectl rollout restart deployment/&lt;name&gt;        <span style="color:#7f849c"># мягкий перезапуск</span>
+
+<span style="color:#7f849c"># МАСШТАБИРОВАНИЕ</span>
+kubectl scale deployment/&lt;name&gt; --replicas=5     <span style="color:#7f849c"># ручное масштабирование</span>
+kubectl top pods -l app=&lt;name&gt;                   <span style="color:#7f849c"># CPU и Memory</span>
+kubectl get hpa &lt;name&gt;                           <span style="color:#7f849c"># автомасштабирование</span>
+
+<span style="color:#7f849c"># СЕТЬ</span>
+kubectl get endpoints &lt;service&gt;                  <span style="color:#7f849c"># пустые = labels не совпадают</span>
+kubectl port-forward service/&lt;name&gt; 8080:8080    <span style="color:#7f849c"># локальный доступ</span>
+
+<span style="color:#7f849c"># ОТЛАДКА</span>
+kubectl exec -it &lt;pod&gt; -- bash                   <span style="color:#7f849c"># зайти внутрь</span>
+kubectl debug -it &lt;pod&gt; --image=busybox --target=app  <span style="color:#7f849c"># debug container</span>
+kubectl edit configmap &lt;name&gt;                    <span style="color:#7f849c"># редактировать конфиг</span>
+
+<span style="color:#7f849c"># КОНТЕКСТЫ</span>
+kubectl config current-context                   <span style="color:#7f849c"># какой кластер активен?</span>
+kubectl config use-context &lt;name&gt;                <span style="color:#7f849c"># переключить кластер</span>
+kubectl config set-context --current --namespace=&lt;ns&gt;  <span style="color:#7f849c"># дефолтный namespace</span>
+
+<span style="color:#7f849c"># HELM</span>
+helm list                                        <span style="color:#7f849c"># установленные релизы</span>
+helm upgrade --install &lt;release&gt; ./chart         <span style="color:#7f849c"># установить или обновить</span>
+helm rollback &lt;release&gt; 1                        <span style="color:#7f849c"># откат к ревизии 1</span>
+helm template ./chart                            <span style="color:#7f849c"># превью YAML без применения</span>
+  </pre>
+</div>
+
+</body>
+</html>
